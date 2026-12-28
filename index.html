@@ -37,13 +37,26 @@ header {
 }
 
 .logo {
+  display: flex;
+  align-items: center;
+  gap: 11px;
   font-size: 23px;
   font-weight: 900;
   letter-spacing: 1px;
   color: white;
+  text-decoration: none;
 }
 
 .logo span { color: var(--purple); }
+
+.brand-logo {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid var(--purple);
+  box-shadow: 0 0 18px #8b5cf655;
+}
 
 nav {
   display: flex;
@@ -239,7 +252,7 @@ footer {
 <body>
 
 <header>
-  <div class="logo">DREX <span>WEBSITE</span></div>
+  <a class="logo" href="#home" aria-label="DREX WEBSITE"><img class="brand-logo" src="https://cdn4.telesco.pe/file/YvbqKeLCOJjX38kIyNykHuPJBeXSjarhYfWdzcSZCVEertIDV3zEySeb7CREB_A41My1YXcdhGNX5kW_5zMpXmi4GihfExDaeshw6OYUaFQAXgZgjPz5fZgPchjWizG8gU3D4b9pw3XlUA9qK0i62Wvg0ulfwf9jwlMDmZN7ACSfBYry_Z9BdE0VaHCGQQ3Q8bRI3Cq9gTxrV5BwNYsgKFeiJQbtd594TolKYq9pv07Eb8T1RKp2ZYvIzNiQIiwJ2jYo7vk_XJjgnH8ZdnnyGtJu45wLNY9RawnqSAmVc3fjGSq5-lzW8iR5pW-PbaujL4rYph-gIXrQaQekp_9RUg.jpg" alt="شعار DREX GROUP"><span class="logoName">DREX <span>WEBSITE</span></span></a>
   <nav>
     <a href="#home">الرئيسية</a>
     <a href="#clips">اللقطات</a>
@@ -394,7 +407,7 @@ async function loadSettings() {
     if (settings.intro) document.getElementById("intro").textContent = settings.intro;
     if (settings.siteName) {
       document.title = settings.siteName;
-      document.querySelector(".logo").textContent = settings.siteName;
+      document.querySelector(".logoName").textContent = settings.siteName;
     }
     const textFields = ["heroTitle","clipsTitle","clipsSubtitle","liveTitle","liveSubtitle","footerText"];
     textFields.forEach(key => { if(settings[key] && document.getElementById(key)) document.getElementById(key).textContent = settings[key]; });
