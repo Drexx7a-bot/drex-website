@@ -202,13 +202,6 @@ async function loadMedia(){
         try{await api("/api/media/"+item.id,{method:"PUT",body:JSON.stringify({title,category})});loadMedia()}
         catch(e){alert(e.message)}
       };
-      const edit=document.createElement("button");edit.className="secondary";edit.textContent="تعديل";
-      edit.onclick=async()=>{
-        const name=prompt("اسم الحساب:",item.name);if(name===null)return;
-        const url=prompt("رابط الحساب:",item.url);if(url===null)return;
-        try{await api("/api/accounts/"+item.id,{method:"PUT",body:JSON.stringify({name,url})});loadAccounts()}
-        catch(e){alert(e.message)}
-      };
       const del=document.createElement("button");del.className="danger";
       del.textContent="حذف";
       del.onclick=async()=>{
