@@ -4,157 +4,272 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>DREX WEBSITE | الإدارة</title>
+<title>DREX WEBSITE | ADMIN</title>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap');
-
 *{box-sizing:border-box}
-body{
-  margin:0;background:#090711;color:#fff;
-  font-family:Cairo,sans-serif;
-}
-header{
-  padding:20px 6%;background:#100d1c;
-  border-bottom:1px solid #ffffff18;
-  display:flex;justify-content:space-between;
-  align-items:center;
-}
-.logo{font-size:22px;font-weight:900}
-.logo span{color:#a47aff}
-main{max-width:850px;margin:35px auto;padding:0 18px}
-h1{font-size:27px}
-.subtitle{color:#aaa3bd;font-size:13px}
-.panel{
-  background:#141020;border:1px solid #ffffff15;
-  padding:22px;border-radius:15px;margin:20px 0;
-}
-h2{font-size:18px;margin-top:0}
+body{margin:0;background:#090711;color:#fff;font-family:Cairo,sans-serif}
+header{padding:18px 6%;background:#100d1c;border-bottom:1px solid #ffffff18;display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:22px;font-weight:900}.logo span{color:#a47aff}
+main{max-width:850px;margin:35px auto;padding:0 16px}
+.panel{background:#141020;border:1px solid #ffffff15;padding:22px;border-radius:15px;margin:18px 0}
+h1{font-size:27px}h2{font-size:18px;margin-top:0}
 label{display:block;font-size:13px;margin:13px 0 6px}
-input,textarea,select{
-  width:100%;padding:12px;border-radius:9px;
-  background:#0b0913;border:1px solid #ffffff25;
-  color:white;font-family:inherit;
-}
-textarea{min-height:85px;resize:vertical}
-button{
-  background:linear-gradient(120deg,#7040d8,#a17aff);
-  border:0;color:white;padding:11px 20px;
-  border-radius:9px;font-family:inherit;
-  font-weight:700;cursor:pointer;margin-top:13px;
-}
-button.secondary{background:#292239}
+input,textarea,select{width:100%;padding:12px;border-radius:9px;background:#0b0913;border:1px solid #ffffff25;color:white;font-family:inherit}
+input[type=color]{height:48px;padding:5px}
+input[type=file]{padding:9px}
+textarea{min-height:80px}
+button{background:linear-gradient(120deg,#7040d8,#a17aff);border:0;color:white;padding:11px 20px;border-radius:9px;font-family:inherit;font-weight:700;cursor:pointer;margin-top:12px}
+button.secondary{background:#302641}
 button.danger{background:#8b303e}
-.status{color:#b69aff;font-size:13px;margin-top:12px}
+.status{color:#b69aff;font-size:13px;margin-top:12px;white-space:pre-wrap}
 .hidden{display:none!important}
-.item{
-  background:#0d0a17;padding:13px;
-  border-radius:9px;margin-top:10px;
-  border:1px solid #ffffff12;
-}
+.item{background:#0d0a17;padding:12px;border-radius:10px;margin-top:10px;display:flex;gap:12px;align-items:center;border:1px solid #ffffff12}
+.item img{width:75px;height:65px;object-fit:cover;border-radius:7px}
+.item-info{flex:1;min-width:0}
+.item-info small{display:block;color:#aaa}
+.topline{display:flex;justify-content:space-between;align-items:center;gap:10px}
 </style>
 </head>
 <body>
-
 <header>
-  <div class="logo">DREX <span>ADMIN</span></div>
-  <a href="/" style="color:#b69aff;text-decoration:none">الموقع الرئيسي ↗</a>
+ <div class="logo">DREX <span>ADMIN</span></div>
+ <a href="/" style="color:#b69aff;text-decoration:none">الموقع ↗</a>
 </header>
 
 <main>
-  <h1>مركز التحكم</h1>
-  <p class="subtitle">إدارة وتحديث محتوى DREX WEBSITE</p>
+ <h1>مركز التحكم</h1>
+ <p style="color:#aaa">إدارة محتوى DREX WEBSITE</p>
 
-  <div class="panel" id="loginPanel">
-    <h2>تسجيل دخول الإدارة</h2>
-    <label>كلمة مرور الإدارة</label>
-    <input id="password" type="password" placeholder="أدخل كلمة المرور">
-    <button onclick="login()">تسجيل الدخول</button>
-    <div class="status" id="loginStatus"></div>
+ <section class="panel" id="loginPanel">
+  <h2>تسجيل دخول الإدارة</h2>
+  <label>كلمة مرور الإدارة</label>
+  <input id="password" type="password" placeholder="كلمة المرور">
+  <button id="loginBtn">تسجيل الدخول</button>
+  <div class="status" id="loginStatus"></div>
+ </section>
+
+ <div id="dashboard" class="hidden">
+  <div class="topline">
+   <h2>لوحة الإدارة</h2>
+   <button class="secondary" id="logoutBtn">تسجيل الخروج</button>
   </div>
 
-  <div id="dashboard" class="hidden">
+  <section class="panel">
+   <h2>إعدادات الموقع</h2>
+   <label>اسم الموقع</label>
+   <input id="siteName" value="DREX WEBSITE">
+   <label>النص الرئيسي</label>
+   <textarea id="intro">منصة دركس الرسمية</textarea>
+   <label>اللون الأساسي</label>
+   <input id="siteColor" type="color" value="#8b5cf6">
+   <button id="saveSettings">حفظ الإعدادات</button>
+   <div class="status" id="settingsStatus"></div>
+  </section>
 
-    <div class="panel">
-      <h2>إعدادات الموقع</h2>
-      <label>اسم الموقع</label>
-      <input id="siteName" value="DREX WEBSITE">
-      <label>النص الرئيسي</label>
-      <textarea id="intro">منصة دركس الرسمية</textarea>
-      <label>لون الموقع</label>
-      <input id="siteColor" type="color" value="#8b5cf6">
-      <button onclick="saveSettings()">حفظ الإعدادات</button>
-      <div class="status" id="settingsStatus"></div>
-    </div>
+  <section class="panel">
+   <h2>إضافة لقطة</h2>
+   <label>القسم</label>
+   <select id="category">
+    <option value="respect">ريسبكت</option>
+    <option value="mt">MT</option>
+    <option value="power">باور</option>
+    <option value="falcons">فالكونز</option>
+   </select>
+   <label>عنوان اللقطة</label>
+   <input id="mediaTitle" maxlength="150" placeholder="عنوان اللقطة">
+   <label>الصورة</label>
+   <input id="mediaImage" type="file" accept="image/jpeg,image/png,image/webp,image/gif">
+   <button id="addMedia">رفع وإضافة اللقطة</button>
+   <div class="status" id="mediaStatus"></div>
+  </section>
 
-    <div class="panel">
-      <h2>إضافة لقطة جديدة</h2>
-      <label>القسم</label>
-      <select id="category">
-        <option value="respect">ريسبكت</option>
-        <option value="mt">MT</option>
-        <option value="power">باور</option>
-        <option value="falcons">فالكونز</option>
-      </select>
-      <label>عنوان اللقطة</label>
-      <input id="mediaTitle" placeholder="عنوان اللقطة">
-      <label>الصورة</label>
-      <input id="mediaImage" type="file" accept="image/*">
-      <button onclick="addMedia()">إضافة اللقطة</button>
-      <div class="status" id="mediaStatus"></div>
-    </div>
+  <section class="panel">
+   <h2>اللقطات المضافة</h2>
+   <div id="mediaList">جارٍ التحميل...</div>
+  </section>
 
-    <div class="panel">
-      <h2>الحسابات والروابط</h2>
-      <label>اسم الحساب</label>
-      <input id="accountName" placeholder="اسم الحساب">
-      <label>رابط الحساب</label>
-      <input id="accountUrl" placeholder="https://">
-      <button onclick="addAccount()">إضافة الحساب</button>
-      <div class="status" id="accountStatus"></div>
-    </div>
-
-    <div class="panel">
-      <h2>إدارة المحتوى</h2>
-      <div id="mediaList">سيظهر المحتوى هنا بعد ربط الخادم.</div>
-    </div>
-
-    <button class="secondary" onclick="logout()">تسجيل الخروج</button>
-  </div>
+  <section class="panel">
+   <h2>إضافة حساب</h2>
+   <label>اسم الحساب</label>
+   <input id="accountName" placeholder="مثلاً DREX 7A">
+   <label>رابط الحساب</label>
+   <input id="accountUrl" placeholder="https://...">
+   <button id="addAccount">إضافة الحساب</button>
+   <div class="status" id="accountStatus"></div>
+   <h2 style="margin-top:25px">الحسابات الحالية</h2>
+   <div id="accountList">جارٍ التحميل...</div>
+  </section>
+ </div>
 </main>
 
 <script>
-let loggedIn = false;
+const $ = id => document.getElementById(id);
 
-async function login(){
-  const password = document.getElementById("password").value;
-  const status = document.getElementById("loginStatus");
-
-  status.textContent = "سيتم تفعيل تسجيل الدخول بعد إعداد الخادم.";
-
-  // لا يتم تخزين كلمة المرور في المتصفح.
+async function api(url, options={}) {
+  const response = await fetch(url, {
+    credentials:"same-origin",
+    ...options,
+    headers:{
+      ...(options.body ? {"Content-Type":"application/json"} : {}),
+      ...(options.headers || {})
+    }
+  });
+  const data = await response.json().catch(()=>({}));
+  if(!response.ok) throw new Error(data.error || "حدث خطأ في الاتصال");
+  return data;
 }
 
-function logout(){
-  loggedIn = false;
-  document.getElementById("dashboard").classList.add("hidden");
-  document.getElementById("loginPanel").classList.remove("hidden");
+function showDashboard(){
+  $("loginPanel").classList.add("hidden");
+  $("dashboard").classList.remove("hidden");
+  loadSettings();
+  loadMedia();
+  loadAccounts();
 }
 
-async function saveSettings(){
-  document.getElementById("settingsStatus").textContent =
-    "بانتظار ربط واجهة الحفظ بالخادم.";
+$("loginBtn").onclick = async () => {
+  $("loginStatus").textContent = "جارٍ تسجيل الدخول...";
+  try {
+    await api("/api/login", {
+      method:"POST",
+      body:JSON.stringify({password:$("password").value})
+    });
+    $("password").value="";
+    $("loginStatus").textContent="";
+    showDashboard();
+  } catch(e) {
+    $("loginStatus").textContent=e.message;
+  }
+};
+
+$("password").addEventListener("keydown", e => {
+  if(e.key==="Enter") $("loginBtn").click();
+});
+
+$("logoutBtn").onclick = async () => {
+  try { await api("/api/logout",{method:"POST"}); } catch(e) {}
+  $("dashboard").classList.add("hidden");
+  $("loginPanel").classList.remove("hidden");
+};
+
+async function loadSettings(){
+  try{
+    const s=await api("/api/settings");
+    $("siteName").value=s.siteName || "DREX WEBSITE";
+    $("intro").value=s.intro || "منصة دركس الرسمية";
+    $("siteColor").value=s.siteColor || "#8b5cf6";
+  }catch(e){$("settingsStatus").textContent=e.message}
 }
 
-async function addMedia(){
-  document.getElementById("mediaStatus").textContent =
-    "بانتظار تفعيل رفع الصور والتخزين.";
+$("saveSettings").onclick=async()=>{
+  $("settingsStatus").textContent="جارٍ الحفظ...";
+  try{
+    await api("/api/settings",{
+      method:"PUT",
+      body:JSON.stringify({
+        siteName:$("siteName").value,
+        intro:$("intro").value,
+        siteColor:$("siteColor").value
+      })
+    });
+    $("settingsStatus").textContent="تم حفظ الإعدادات.";
+  }catch(e){$("settingsStatus").textContent=e.message}
+};
+
+async function loadMedia(){
+  try{
+    const items=await api("/api/media");
+    const list=$("mediaList");
+    list.replaceChildren();
+    if(!items.length){list.textContent="لا توجد لقطات حالياً.";return}
+    items.forEach(item=>{
+      const row=document.createElement("div");row.className="item";
+      const img=document.createElement("img");img.src=item.image;img.alt="";
+      const info=document.createElement("div");info.className="item-info";
+      const title=document.createElement("strong");
+      title.textContent=item.title || "لقطة بدون عنوان";
+      const category=document.createElement("small");
+      category.textContent=item.category;
+      info.append(title,category);
+      const del=document.createElement("button");del.className="danger";
+      del.textContent="حذف";
+      del.onclick=async()=>{
+        if(!confirm("هل تريد حذف هذه اللقطة؟"))return;
+        try{await api("/api/media/"+item.id,{method:"DELETE"});loadMedia()}
+        catch(e){alert(e.message)}
+      };
+      row.append(img,info,del);list.append(row);
+    });
+  }catch(e){$("mediaList").textContent=e.message}
 }
 
-async function addAccount(){
-  document.getElementById("accountStatus").textContent =
-    "بانتظار تفعيل حفظ الحسابات.";
+$("addMedia").onclick=async()=>{
+  const file=$("mediaImage").files[0];
+  if(!file){$("mediaStatus").textContent="اختر صورة أولاً.";return}
+  if(file.size>7*1024*1024){$("mediaStatus").textContent="حجم الصورة يجب ألا يتجاوز 7 ميجابايت.";return}
+  $("mediaStatus").textContent="جارٍ رفع الصورة...";
+  try{
+    const image=await new Promise((resolve,reject)=>{
+      const reader=new FileReader();
+      reader.onload=()=>resolve(reader.result);
+      reader.onerror=reject;
+      reader.readAsDataURL(file);
+    });
+    await api("/api/media",{
+      method:"POST",
+      body:JSON.stringify({
+        category:$("category").value,
+        title:$("mediaTitle").value,
+        image
+      })
+    });
+    $("mediaTitle").value="";
+    $("mediaImage").value="";
+    $("mediaStatus").textContent="تمت إضافة اللقطة.";
+    loadMedia();
+  }catch(e){$("mediaStatus").textContent=e.message}
+};
+
+async function loadAccounts(){
+  try{
+    const items=await api("/api/accounts");
+    const list=$("accountList");list.replaceChildren();
+    if(!items.length){list.textContent="لا توجد حسابات مضافة.";return}
+    items.forEach(item=>{
+      const row=document.createElement("div");row.className="item";
+      const info=document.createElement("div");info.className="item-info";
+      const name=document.createElement("strong");name.textContent=item.name;
+      const link=document.createElement("small");link.textContent=item.url;
+      info.append(name,link);
+      const del=document.createElement("button");del.className="danger";
+      del.textContent="حذف";
+      del.onclick=async()=>{
+        if(!confirm("حذف هذا الحساب؟"))return;
+        try{await api("/api/accounts/"+item.id,{method:"DELETE"});loadAccounts()}
+        catch(e){alert(e.message)}
+      };
+      row.append(info,del);list.append(row);
+    });
+  }catch(e){$("accountList").textContent=e.message}
 }
+
+$("addAccount").onclick=async()=>{
+  $("accountStatus").textContent="جارٍ الحفظ...";
+  try{
+    await api("/api/accounts",{
+      method:"POST",
+      body:JSON.stringify({
+        name:$("accountName").value,
+        url:$("accountUrl").value
+      })
+    });
+    $("accountName").value="";
+    $("accountUrl").value="";
+    $("accountStatus").textContent="تمت إضافة الحساب.";
+    loadAccounts();
+  }catch(e){$("accountStatus").textContent=e.message}
+};
 </script>
-
 </body>
 </html>
