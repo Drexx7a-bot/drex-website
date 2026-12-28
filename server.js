@@ -290,6 +290,46 @@ app.delete("/api/accounts/:id", requireAdmin, (req, res) => {
   res.json({ success: result.changes > 0 });
 });
 
+
+// تعديل لقطة موجودة
+app.put("/api/media/:id", requireAdmin, (req, res) => {
+  const id = Number(req.params.id);
+  const { category, title } = req.body || {};
+  const allowed = ["respect", "mt", "power", "falcons"];
+  if (!Number.isInteger(id) || id < 1) {
+    return res.status(400).json({ error: "رقم اللقطة غير صحيح" });
+  }
+  if (category !== undefined && !allowed.includes(category)) {
+    return res.status(400).json({ error: "القسم غير صحيح" });
+  }
+  const current = db.prepare("SELECT * FROM media WHERE id = ?").get(id);
+  if (!current) return res.status(404).json({ error: "اللقطة غير موجودة" });
+  db.prepare("UPDATE media SET category = ?, title = ? WHERE id = ?")
+    .run(category || current.category,
+      title === undefined ? current.title : String(title).slice(0, 150), id);
+  res.json({ success: true });
+});
+
+// تعديل حساب موجود
+app.put("/api/accounts/:id", requireAdmin, (req, res) => {
+  const id = Number(req.params.id);
+  const current = db.prepare("SELECT * FROM accounts WHERE id = ?").get(id);
+  if (!current) return res.status(404).json({ error: "الحساب غير موجود" });
+  const name = req.body.name === undefined ? current.name : String(req.body.name).trim();
+  const url = req.body.url === undefined ? current.url : String(req.body.url).trim();
+  if (!name || name.length > 100 || !url) {
+    return res.status(400).json({ error: "البيانات غير مكتملة" });
+  }
+  try {
+    const parsed = new URL(url);
+    if (!["https:", "http:"].includes(parsed.protocol)) throw new Error("Invalid protocol");
+  } catch {
+    return res.status(400).json({ error: "الرابط غير صحيح" });
+  }
+  db.prepare("UPDATE accounts SET name = ?, url = ? WHERE id = ?").run(name, url, id);
+  res.json({ success: true });
+});
+
 app.get("/api/health", (req, res) => {
   res.json({ status: "ok", site: "DREX WEBSITE" });
 });
