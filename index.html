@@ -290,12 +290,30 @@ footer {
 
 <section id="support">
   <div class="section-title">
-    <h2 id="supportTitle">ادعم قناتك</h2>
-    <p id="supportDescription">دعمك يساعدنا على الاستمرار وتقديم محتوى أفضل.</p>
+    <h2>ادعم قناتك</h2>
+    <p>أرسل بيانات قناتك للإدارة، وبعد مراجعتها وقبولها ستظهر هنا في الموقع.</p>
   </div>
-  <div class="stream">
-    <a class="button" id="supportButton" href="https://kick.com/drex-7a" target="_blank" rel="noopener">ادعم القناة</a>
+  <form class="stream" id="channelSubmitForm" style="text-align:right;max-width:720px;margin:0 auto">
+    <label for="channelName">اسم القناة</label>
+    <input id="channelName" name="channelName" required maxlength="80" placeholder="اسم قناتك">
+    <label for="channelUrl">رابط القناة</label>
+    <input id="channelUrl" name="channelUrl" type="url" required placeholder="https://...">
+    <label for="channelPlatform">المنصة</label>
+    <select id="channelPlatform" name="platform" required>
+      <option value="kick">KICK</option><option value="youtube">YouTube</option><option value="twitch">Twitch</option><option value="other">أخرى</option>
+    </select>
+    <label for="channelDescription">نبذة عن القناة (اختياري)</label>
+    <textarea id="channelDescription" name="description" maxlength="500" placeholder="اكتب نبذة قصيرة عن قناتك"></textarea>
+    <label for="channelContact">وسيلة تواصل (اختياري)</label>
+    <input id="channelContact" name="contact" maxlength="120" placeholder="اسم المستخدم أو وسيلة التواصل">
+    <button class="button" id="submitChannelBtn" type="submit">إرسال للإدارة للمراجعة</button>
+    <p id="submissionMessage" role="status" style="color:#b69aff;margin-bottom:0"></p>
+  </form>
+  <div class="section-title" style="margin-top:45px">
+    <h2>القنوات المقبولة</h2>
+    <p>هذه القنوات تمت مراجعتها واعتمادها من الإدارة.</p>
   </div>
+  <div class="accounts" id="approvedChannels"><div class="empty">جارٍ تحميل القنوات...</div></div>
 </section>
 
 <section id="accounts">
@@ -380,10 +398,6 @@ async function loadSettings() {
     }
     const textFields = ["heroTitle","clipsTitle","clipsSubtitle","liveTitle","liveSubtitle","footerText"];
     textFields.forEach(key => { if(settings[key] && document.getElementById(key)) document.getElementById(key).textContent = settings[key]; });
-    ["supportTitle","supportDescription","supportButton"].forEach(key => {
-      if(settings[key] && document.getElementById(key)) document.getElementById(key).textContent = settings[key];
-    });
-    if(settings.supportUrl) document.getElementById("supportButton").href = settings.supportUrl;
     if (settings.siteColor) document.documentElement.style.setProperty("--purple", settings.siteColor);
     if (settings.kickChannel) {
       const channel = settings.kickChannel.trim();
@@ -408,9 +422,50 @@ async function loadAccounts(){
     });
   }catch(e){list.textContent="تعذر تحميل الحسابات.";}
 }
+
+async function loadApprovedChannels(){
+  const list=document.getElementById("approvedChannels");
+  try{
+    const items=await fetch("/api/approved-channels").then(r=>r.json());
+    list.replaceChildren();
+    if(!items.length){list.innerHTML='<div class="empty">لا توجد قنوات معتمدة حالياً.</div>';return;}
+    items.forEach(item=>{
+      const link=document.createElement("a");
+      link.className="account";link.href=item.url;link.target="_blank";link.rel="noopener";
+      const name=document.createElement("strong");name.textContent=item.name;
+      const platform=document.createElement("small");platform.style.display="block";platform.style.color="var(--muted)";
+      platform.textContent={kick:"KICK",youtube:"YouTube",twitch:"Twitch",other:"أخرى"}[item.platform]||"قناة";
+      link.append(name,platform);list.append(link);
+    });
+  }catch(e){list.innerHTML='<div class="empty">تعذر تحميل القنوات المعتمدة.</div>';}
+}
+document.getElementById("channelSubmitForm").addEventListener("submit",async event=>{
+  event.preventDefault();
+  const form=event.currentTarget;
+  const button=document.getElementById("submitChannelBtn");
+  const message=document.getElementById("submissionMessage");
+  button.disabled=true;button.textContent="جارٍ إرسال الطلب...";
+  message.textContent="";
+  try{
+    const payload={
+      channelName:document.getElementById("channelName").value,
+      channelUrl:document.getElementById("channelUrl").value,
+      platform:document.getElementById("channelPlatform").value,
+      description:document.getElementById("channelDescription").value,
+      contact:document.getElementById("channelContact").value
+    };
+    const response=await fetch("/api/channel-submissions",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
+    const result=await response.json();
+    if(!response.ok)throw new Error(result.error||"تعذر إرسال الطلب");
+    message.textContent="وصل طلبك للإدارة وهو الآن قيد المراجعة. ستظهر قناتك هنا بعد قبولها.";
+    form.reset();
+  }catch(error){message.textContent=error.message;}
+  finally{button.disabled=false;button.textContent="إرسال للإدارة للمراجعة";}
+});
 loadMedia();
 loadSettings();
 loadAccounts();
+loadApprovedChannels();
 </script>
 
 </body>
