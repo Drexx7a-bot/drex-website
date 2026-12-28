@@ -68,11 +68,6 @@ button.danger{background:#8b303e}
    <label>وصف البث</label><input id="liveSubtitle" placeholder="تابع البث من قناة دركس">
    <label>اسم قناة KICK</label><input id="kickChannel" placeholder="drex-7a">
    <label>نص أسفل الموقع</label><input id="footerText" placeholder="جميع الحقوق محفوظة">
-   <h3>إعدادات قسم ادعم قناتك</h3>
-   <label>عنوان القسم</label><input id="supportTitle" placeholder="ادعم قناتك">
-   <label>وصف القسم</label><textarea id="supportDescription" placeholder="دعمك يساعدنا على الاستمرار وتقديم الأفضل"></textarea>
-   <label>نص الزر</label><input id="supportButton" placeholder="ادعم القناة">
-   <label>رابط الدعم</label><input id="supportUrl" placeholder="https://...">
    <label>اللون الأساسي</label>
    <input id="siteColor" type="color" value="#8b5cf6">
    <button id="saveSettings">حفظ الإعدادات</button>
@@ -99,6 +94,12 @@ button.danger{background:#8b303e}
   <section class="panel">
    <h2>اللقطات المضافة</h2>
    <div id="mediaList">جارٍ التحميل...</div>
+  </section>
+
+  <section class="panel">
+   <div class="topline"><h2>طلبات إضافة القنوات</h2><button class="secondary" id="refreshSubmissions">تحديث الطلبات</button></div>
+   <p style="color:#aaa;font-size:13px">الطلبات الجديدة تظهر هنا بحالة قيد المراجعة. لن تظهر القناة في الموقع إلا بعد قبولها.</p>
+   <div id="submissionList">جارٍ تحميل الطلبات...</div>
   </section>
 
   <section class="panel">
@@ -138,6 +139,7 @@ function showDashboard(){
   loadSettings();
   loadMedia();
   loadAccounts();
+  loadSubmissions();
 }
 
 $("loginBtn").onclick = async () => {
@@ -178,10 +180,6 @@ async function loadSettings(){
     $("liveSubtitle").value=s.liveSubtitle || "تابع البث من قناة دركس";
     $("kickChannel").value=s.kickChannel || "drex-7a";
     $("footerText").value=s.footerText || "جميع الحقوق محفوظة";
-    $("supportTitle").value=s.supportTitle || "ادعم قناتك";
-    $("supportDescription").value=s.supportDescription || "دعمك يساعدنا على الاستمرار وتقديم محتوى أفضل.";
-    $("supportButton").value=s.supportButton || "ادعم القناة";
-    $("supportUrl").value=s.supportUrl || "https://kick.com/drex-7a";
   }catch(e){$("settingsStatus").textContent=e.message}
 }
 
@@ -201,10 +199,6 @@ $("saveSettings").onclick=async()=>{
         liveSubtitle:$("liveSubtitle").value,
         kickChannel:$("kickChannel").value,
         footerText:$("footerText").value,
-        supportTitle:$("supportTitle").value,
-        supportDescription:$("supportDescription").value,
-        supportButton:$("supportButton").value,
-        supportUrl:$("supportUrl").value
       })
     });
     $("settingsStatus").textContent="تم حفظ الإعدادات.";
@@ -274,6 +268,44 @@ $("addMedia").onclick=async()=>{
     loadMedia();
   }catch(e){$("mediaStatus").textContent=e.message}
 };
+
+
+async function loadSubmissions(){
+  const list=$("submissionList");
+  list.textContent="جارٍ تحميل الطلبات...";
+  try{
+    const items=await api("/api/channel-submissions");
+    list.replaceChildren();
+    if(!items.length){list.textContent="لا توجد طلبات حتى الآن.";return;}
+    items.forEach(item=>{
+      const row=document.createElement("div");row.className="item";
+      const info=document.createElement("div");info.className="item-info";
+      const title=document.createElement("strong");title.textContent=item.channel_name;
+      const meta=document.createElement("small");
+      const statuses={pending:"قيد المراجعة",approved:"مقبول",rejected:"مرفوض"};
+      const platforms={kick:"KICK",youtube:"YouTube",twitch:"Twitch",other:"أخرى"};
+      meta.textContent=platforms[item.platform]+" • "+statuses[item.status]+" • "+item.created_at;
+      const url=document.createElement("small");url.textContent=item.channel_url;
+      const desc=document.createElement("small");desc.textContent=item.description||"بدون وصف";
+      const contact=document.createElement("small");contact.textContent=item.contact?"التواصل: "+item.contact:"";
+      info.append(title,meta,url,desc,contact);
+      const open=document.createElement("button");open.className="secondary";open.textContent="فتح الرابط";
+      open.onclick=()=>window.open(item.channel_url,"_blank","noopener");
+      const approve=document.createElement("button");approve.textContent="قبول";
+      approve.onclick=()=>reviewSubmission(item.id,"approved");
+      const reject=document.createElement("button");reject.className="danger";reject.textContent="رفض";
+      reject.onclick=()=>reviewSubmission(item.id,"rejected");
+      const del=document.createElement("button");del.className="secondary";del.textContent="حذف";
+      del.onclick=async()=>{if(!confirm("حذف الطلب نهائياً؟"))return;try{await api("/api/channel-submissions/"+item.id,{method:"DELETE"});loadSubmissions()}catch(e){alert(e.message)}};
+      row.append(info,open,approve,reject,del);list.append(row);
+    });
+  }catch(e){list.textContent=e.message}
+}
+async function reviewSubmission(id,status){
+  try{await api("/api/channel-submissions/"+id,{method:"PUT",body:JSON.stringify({status})});loadSubmissions();}
+  catch(e){alert(e.message)}
+}
+$("refreshSubmissions").onclick=loadSubmissions;
 
 async function loadAccounts(){
   try{
