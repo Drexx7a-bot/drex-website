@@ -245,6 +245,7 @@ footer {
     <a href="#clips">اللقطات</a>
     <a href="#live">البث المباشر</a>
     <a href="#accounts">الحسابات</a>
+    <a href="#support">ادعم قناتك</a>
   </nav>
 </header>
 
@@ -284,6 +285,16 @@ footer {
       allowfullscreen>
     </iframe>
     <a class="button" id="kickLink" href="https://kick.com/drex-7a" target="_blank" rel="noopener">فتح قناة KICK</a>
+  </div>
+</section>
+
+<section id="support">
+  <div class="section-title">
+    <h2 id="supportTitle">ادعم قناة دركس</h2>
+    <p id="supportDescription">دعمك يساعدنا على الاستمرار وتقديم محتوى أفضل.</p>
+  </div>
+  <div class="stream">
+    <a class="button" id="supportButton" href="https://kick.com/drex-7a" target="_blank" rel="noopener">ادعم القناة</a>
   </div>
 </section>
 
@@ -369,6 +380,10 @@ async function loadSettings() {
     }
     const textFields = ["heroTitle","clipsTitle","clipsSubtitle","liveTitle","liveSubtitle","footerText"];
     textFields.forEach(key => { if(settings[key] && document.getElementById(key)) document.getElementById(key).textContent = settings[key]; });
+    ["supportTitle","supportDescription","supportButton"].forEach(key => {
+      if(settings[key] && document.getElementById(key)) document.getElementById(key).textContent = settings[key];
+    });
+    if(settings.supportUrl) document.getElementById("supportButton").href = settings.supportUrl;
     if (settings.siteColor) document.documentElement.style.setProperty("--purple", settings.siteColor);
     if (settings.kickChannel) {
       const channel = settings.kickChannel.trim();
