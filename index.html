@@ -1,0 +1,378 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DREX WEBSITE</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap');
+
+:root {
+  --bg: #080710;
+  --panel: #121020;
+  --purple: #8b5cf6;
+  --light: #b69aff;
+  --text: #fff;
+  --muted: #aaa3bd;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Cairo', sans-serif;
+}
+
+header {
+  height: 82px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 7%;
+  border-bottom: 1px solid #ffffff12;
+  background: #0c0a17;
+}
+
+.logo {
+  font-size: 23px;
+  font-weight: 900;
+  letter-spacing: 1px;
+  color: white;
+}
+
+.logo span { color: var(--purple); }
+
+nav {
+  display: flex;
+  gap: 25px;
+}
+
+nav a {
+  color: var(--muted);
+  text-decoration: none;
+  font-size: 14px;
+}
+
+nav a:hover { color: white; }
+
+.hero {
+  min-height: 420px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding: 60px 20px;
+  background:
+    radial-gradient(ellipse at top, #673ab755, transparent 65%),
+    linear-gradient(180deg, #100b20, var(--bg));
+}
+
+.hero .tag {
+  color: var(--light);
+  border: 1px solid #8b5cf655;
+  padding: 6px 17px;
+  border-radius: 30px;
+  font-size: 12px;
+}
+
+.hero h1 {
+  font-size: clamp(38px, 7vw, 68px);
+  margin: 20px 0 5px;
+  font-weight: 900;
+}
+
+.hero h1 span { color: var(--light); }
+
+.hero p {
+  color: var(--muted);
+  font-size: 16px;
+  margin: 5px 0 25px;
+}
+
+.button {
+  display: inline-block;
+  background: linear-gradient(120deg, #7040d8, #a17aff);
+  color: white;
+  text-decoration: none;
+  padding: 11px 28px;
+  border-radius: 10px;
+  font-weight: 700;
+  border: 0;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+section {
+  padding: 55px 7%;
+}
+
+.section-title {
+  text-align: center;
+  margin-bottom: 32px;
+}
+
+.section-title h2 {
+  font-size: 27px;
+  margin: 0;
+}
+
+.section-title p {
+  color: var(--muted);
+  font-size: 13px;
+  margin-top: 7px;
+}
+
+.categories {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 15px;
+}
+
+.category {
+  background: var(--panel);
+  border: 1px solid #ffffff12;
+  padding: 25px 12px;
+  border-radius: 15px;
+  color: white;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: .2s;
+}
+
+.category:hover, .category.active {
+  border-color: var(--purple);
+  background: #25183e;
+  transform: translateY(-3px);
+}
+
+.gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 15px;
+}
+
+.media-card {
+  background: var(--panel);
+  border: 1px solid #ffffff12;
+  border-radius: 13px;
+  overflow: hidden;
+}
+
+.media-card img {
+  width: 100%;
+  aspect-ratio: 16/10;
+  object-fit: cover;
+  display: block;
+}
+
+.media-card h3 {
+  font-size: 14px;
+  padding: 0 13px;
+}
+
+.empty {
+  text-align: center;
+  color: var(--muted);
+  padding: 25px;
+  grid-column: 1/-1;
+}
+
+.stream {
+  background: var(--panel);
+  border: 1px solid #ffffff12;
+  border-radius: 17px;
+  padding: 25px;
+  text-align: center;
+}
+
+.stream iframe {
+  width: 100%;
+  aspect-ratio: 16/9;
+  border: 0;
+  border-radius: 12px;
+  margin-top: 15px;
+}
+
+.accounts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 15px;
+}
+
+.account {
+  display: block;
+  text-decoration: none;
+  color: white;
+  background: var(--panel);
+  border: 1px solid #ffffff12;
+  padding: 20px;
+  border-radius: 13px;
+  text-align: center;
+  font-weight: 800;
+}
+
+.account:hover { border-color: var(--purple); }
+
+footer {
+  padding: 25px;
+  text-align: center;
+  color: var(--muted);
+  border-top: 1px solid #ffffff12;
+  font-size: 12px;
+}
+
+@media(max-width:700px) {
+  header { padding: 0 5%; height: auto; min-height: 75px; flex-wrap: wrap; gap: 10px; padding-top: 12px; padding-bottom: 12px; }
+  nav { width: 100%; justify-content: center; gap: 15px; flex-wrap: wrap; }
+  nav a { font-size: 12px; }
+  .categories { grid-template-columns: repeat(2, 1fr); }
+  section { padding: 40px 5%; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">DREX <span>WEBSITE</span></div>
+  <nav>
+    <a href="#home">الرئيسية</a>
+    <a href="#clips">اللقطات</a>
+    <a href="#live">البث المباشر</a>
+    <a href="#accounts">الحسابات</a>
+  </nav>
+</header>
+
+<main>
+<section class="hero" id="home">
+  <div class="tag">DREX WEBSITE</div>
+  <h1>Welcome to <span>DREX</span></h1>
+  <p id="intro">منصة دركس الرسمية</p>
+  <a class="button" href="#clips">استكشف الموقع</a>
+</section>
+
+<section id="clips">
+  <div class="section-title">
+    <h2>لقطات من قناة دركس</h2>
+    <p>اختر القسم لمشاهدة اللقطات</p>
+  </div>
+  <div class="categories">
+    <button class="category active" data-category="respect">ريسبكت</button>
+    <button class="category" data-category="mt">MT</button>
+    <button class="category" data-category="power">باور</button>
+    <button class="category" data-category="falcons">فالكونز</button>
+  </div>
+  <div class="gallery" id="gallery" style="margin-top:22px">
+    <div class="empty">لا توجد لقطات مضافة حالياً.</div>
+  </div>
+</section>
+
+<section id="live">
+  <div class="section-title">
+    <h2>البث المباشر</h2>
+    <p>تابع البث من قناة دركس</p>
+  </div>
+  <div class="stream">
+    <div>قناة DREX 7A على KICK</div>
+    <iframe
+      src="https://player.kick.com/drex-7a?parent=drex-website.onrender.com"
+      allowfullscreen>
+    </iframe>
+    <a class="button" href="https://kick.com/drex-7a" target="_blank" rel="noopener">فتح قناة KICK</a>
+  </div>
+</section>
+
+<section id="accounts">
+  <div class="section-title">
+    <h2>حسابات DREX</h2>
+    <p>حساباتنا وروابطنا الرسمية</p>
+  </div>
+  <div class="accounts" id="accountList">
+    <a class="account" href="https://kick.com/drex-7a" target="_blank">DREX 7A</a>
+    <a class="account" href="https://kick.com/" target="_blank">RESPECT</a>
+    <a class="account" href="https://kick.com/" target="_blank">POWER</a>
+    <a class="account" href="https://kick.com/" target="_blank">FALCONS</a>
+  </div>
+</section>
+</main>
+
+<footer>© DREX WEBSITE — جميع الحقوق محفوظة</footer>
+
+<script>
+let selectedCategory = "respect";
+
+const gallery = document.getElementById("gallery");
+
+async function loadMedia() {
+  try {
+    const response = await fetch("/api/media");
+    if (!response.ok) throw new Error("Failed");
+    const items = await response.json();
+
+    const filtered = items.filter(item =>
+      item.category === selectedCategory
+    );
+
+    gallery.innerHTML = "";
+
+    if (!filtered.length) {
+      gallery.innerHTML = '<div class="empty">لا توجد لقطات في هذا القسم حالياً.</div>';
+      return;
+    }
+
+    filtered.forEach(item => {
+      const card = document.createElement("article");
+      card.className = "media-card";
+
+      const img = document.createElement("img");
+      img.src = item.image;
+      img.alt = item.title || "لقطة من دركس";
+      img.loading = "lazy";
+
+      const title = document.createElement("h3");
+      title.textContent = item.title || "لقطة جديدة";
+
+      card.append(img, title);
+      gallery.appendChild(card);
+    });
+  } catch (error) {
+    gallery.innerHTML = '<div class="empty">تعذر تحميل اللقطات حالياً.</div>';
+  }
+}
+
+document.querySelectorAll(".category").forEach(button => {
+  button.addEventListener("click", () => {
+    document.querySelectorAll(".category").forEach(item =>
+      item.classList.remove("active")
+    );
+
+    button.classList.add("active");
+    selectedCategory = button.dataset.category;
+    loadMedia();
+  });
+});
+
+async function loadSettings() {
+  try {
+    const response = await fetch("/api/settings");
+    const settings = await response.json();
+
+    if (settings.intro) {
+      document.getElementById("intro").textContent = settings.intro;
+    }
+  } catch (error) {
+    console.log("Settings unavailable");
+  }
+}
+
+loadMedia();
+loadSettings();
+</script>
+
+</body>
+</html>
