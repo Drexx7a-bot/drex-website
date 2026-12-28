@@ -61,6 +61,13 @@ button.danger{background:#8b303e}
    <input id="siteName" value="DREX WEBSITE">
    <label>النص الرئيسي</label>
    <textarea id="intro">منصة دركس الرسمية</textarea>
+   <label>عنوان الواجهة الرئيسية</label><input id="heroTitle" placeholder="Welcome to DREX">
+   <label>عنوان قسم اللقطات</label><input id="clipsTitle" placeholder="لقطات من قناة دركس">
+   <label>وصف قسم اللقطات</label><input id="clipsSubtitle" placeholder="اختر القسم لمشاهدة اللقطات">
+   <label>عنوان البث المباشر</label><input id="liveTitle" placeholder="البث المباشر">
+   <label>وصف البث</label><input id="liveSubtitle" placeholder="تابع البث من قناة دركس">
+   <label>اسم قناة KICK</label><input id="kickChannel" placeholder="drex-7a">
+   <label>نص أسفل الموقع</label><input id="footerText" placeholder="جميع الحقوق محفوظة">
    <label>اللون الأساسي</label>
    <input id="siteColor" type="color" value="#8b5cf6">
    <button id="saveSettings">حفظ الإعدادات</button>
@@ -159,6 +166,13 @@ async function loadSettings(){
     $("siteName").value=s.siteName || "DREX WEBSITE";
     $("intro").value=s.intro || "منصة دركس الرسمية";
     $("siteColor").value=s.siteColor || "#8b5cf6";
+    $("heroTitle").value=s.heroTitle || "Welcome to DREX";
+    $("clipsTitle").value=s.clipsTitle || "لقطات من قناة دركس";
+    $("clipsSubtitle").value=s.clipsSubtitle || "اختر القسم لمشاهدة اللقطات";
+    $("liveTitle").value=s.liveTitle || "البث المباشر";
+    $("liveSubtitle").value=s.liveSubtitle || "تابع البث من قناة دركس";
+    $("kickChannel").value=s.kickChannel || "drex-7a";
+    $("footerText").value=s.footerText || "جميع الحقوق محفوظة";
   }catch(e){$("settingsStatus").textContent=e.message}
 }
 
@@ -170,7 +184,14 @@ $("saveSettings").onclick=async()=>{
       body:JSON.stringify({
         siteName:$("siteName").value,
         intro:$("intro").value,
-        siteColor:$("siteColor").value
+        siteColor:$("siteColor").value,
+        heroTitle:$("heroTitle").value,
+        clipsTitle:$("clipsTitle").value,
+        clipsSubtitle:$("clipsSubtitle").value,
+        liveTitle:$("liveTitle").value,
+        liveSubtitle:$("liveSubtitle").value,
+        kickChannel:$("kickChannel").value,
+        footerText:$("footerText").value
       })
     });
     $("settingsStatus").textContent="تم حفظ الإعدادات.";
