@@ -3,18 +3,24 @@ const express = require("express");
 const Database = require("better-sqlite3");
 const path = require("path");
 const fs = require("fs");
+const crypto = require("crypto");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
 
 const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, "data");
+const UPLOAD_DIR = path.join(DATA_DIR, "uploads");
+const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD;
+const ADMIN_SECRET = process.env.ADMIN_SECRET;
 
-if (!fs.existsSync(DATA_DIR)) {
-  fs.mkdirSync(DATA_DIR, { recursive: true });
+if (!ADMIN_PASSWORD || !ADMIN_SECRET) {
+  console.error("Missing ADMIN_PASSWORD or ADMIN_SECRET");
+  process.exit(1);
 }
 
-const db = new Database(path.join(DATA_DIR, "drex.db"));
+fs.mkdirSync(UPLOAD_DIR, { recursive: true });
 
+const db = new Database(path.join(DATA_DIR, "drex.db"));
 db.pragma("journal_mode = WAL");
 
 db.exec(`
@@ -38,15 +44,111 @@ db.exec(`
   );
 `);
 
-app.use(express.json({ limit: "10mb" }));
+app.use(express.json({ limit: "12mb" }));
 app.use(express.static(__dirname));
 
-app.get("/api/health", (req, res) => {
-  res.json({ status: "ok", site: "DREX WEBSITE" });
+app.use("/uploads", express.static(UPLOAD_DIR));
+
+function sign(value) {
+  return crypto
+    .createHmac("sha256", ADMIN_SECRET)
+    .update(value)
+    .digest("hex");
+}
+
+function safeEqual(a, b) {
+  const first = Buffer.from(String(a));
+  const second = Buffer.from(String(b));
+
+  return first.length === second.length &&
+    crypto.timingSafeEqual(first, second);
+}
+
+function createToken() {
+  const expires = Date.now() + 12 * 60 * 60 * 1000;
+  return expires + "." + sign(String(expires));
+}
+
+function getCookie(req, name) {
+  const cookies = (req.headers.cookie || "").split(";");
+
+  for (const item of cookies) {
+    const parts = item.trim().split("=");
+    if (parts[0] === name) return parts.slice(1).join("=");
+  }
+
+  return "";
+}
+
+function requireAdmin(req, res, next) {
+  const token = getCookie(req, "drex_admin");
+  const parts = token.split(".");
+  const expires = Number(parts[0]);
+  const signature = parts[1] || "";
+
+  if (
+    !expires ||
+    expires < Date.now() ||
+    !safeEqual(signature, sign(String(expires)))
+  ) {
+    return res.status(401).json({ error: "غير مصرح" });
+  }
+
+  next();
+}
+
+const loginAttempts = new Map();
+
+app.post("/api/login", (req, res) => {
+  const ip = req.ip;
+  const attempts = loginAttempts.get(ip) || {
+    count: 0,
+    until: 0
+  };
+
+  if (attempts.until > Date.now() && attempts.count >= 5) {
+    return res.status(429).json({
+      error: "محاولات كثيرة، حاول لاحقاً"
+    });
+  }
+
+  if (!safeEqual(req.body.password || "", ADMIN_PASSWORD)) {
+    attempts.count++;
+
+    if (attempts.count >= 5) {
+      attempts.until = Date.now() + 10 * 60 * 1000;
+    }
+
+    loginAttempts.set(ip, attempts);
+
+    return res.status(401).json({
+      error: "كلمة المرور غير صحيحة"
+    });
+  }
+
+  loginAttempts.delete(ip);
+
+  res.cookie("drex_admin", createToken(), {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "strict",
+    maxAge: 12 * 60 * 60 * 1000,
+    path: "/"
+  });
+
+  res.json({ success: true });
+});
+
+app.post("/api/logout", (req, res) => {
+  res.clearCookie("drex_admin", { path: "/" });
+  res.json({ success: true });
 });
 
 app.get("/api/settings", (req, res) => {
-  const rows = db.prepare("SELECT key, value FROM settings").all();
+  const rows = db.prepare(
+    "SELECT key, value FROM settings"
+  ).all();
+
   const settings = {};
 
   for (const row of rows) {
@@ -60,6 +162,24 @@ app.get("/api/settings", (req, res) => {
   res.json(settings);
 });
 
+app.put("/api/settings", requireAdmin, (req, res) => {
+  const save = db.prepare(`
+    INSERT INTO settings (key, value)
+    VALUES (?, ?)
+    ON CONFLICT(key) DO UPDATE SET value = excluded.value
+  `);
+
+  const transaction = db.transaction((settings) => {
+    for (const [key, value] of Object.entries(settings)) {
+      if (!/^[a-zA-Z0-9_-]{1,60}$/.test(key)) continue;
+      save.run(key, JSON.stringify(value));
+    }
+  });
+
+  transaction(req.body || {});
+  res.json({ success: true });
+});
+
 app.get("/api/media", (req, res) => {
   const rows = db.prepare(
     "SELECT * FROM media ORDER BY id DESC"
@@ -68,10 +188,112 @@ app.get("/api/media", (req, res) => {
   res.json(rows);
 });
 
+app.post("/api/media", requireAdmin, (req, res) => {
+  const { category, title, image } = req.body || {};
+  const allowed = ["respect", "mt", "power", "falcons"];
+
+  if (!allowed.includes(category)) {
+    return res.status(400).json({ error: "القسم غير صحيح" });
+  }
+
+  if (typeof image !== "string" || image.length > 10 * 1024 * 1024) {
+    return res.status(400).json({ error: "الصورة غير صالحة أو كبيرة" });
+  }
+
+  const match = image.match(
+    /^data:image\/(jpeg|png|webp|gif);base64,([A-Za-z0-9+/=]+)$/
+  );
+
+  if (!match) {
+    return res.status(400).json({ error: "صيغة الصورة غير مدعومة" });
+  }
+
+  const extension = match[1] === "jpeg" ? "jpg" : match[1];
+  const filename = crypto.randomUUID() + "." + extension;
+  const filepath = path.join(UPLOAD_DIR, filename);
+  const buffer = Buffer.from(match[2], "base64");
+
+  if (buffer.length > 7 * 1024 * 1024) {
+    return res.status(400).json({ error: "حجم الصورة أكبر من المسموح" });
+  }
+
+  fs.writeFileSync(filepath, buffer);
+
+  const imageUrl = "/uploads/" + filename;
+
+  const result = db.prepare(`
+    INSERT INTO media (category, title, image)
+    VALUES (?, ?, ?)
+  `).run(category, String(title || "").slice(0, 150), imageUrl);
+
+  res.json({
+    success: true,
+    id: result.lastInsertRowid,
+    image: imageUrl
+  });
+});
+
+app.delete("/api/media/:id", requireAdmin, (req, res) => {
+  const item = db.prepare(
+    "SELECT * FROM media WHERE id = ?"
+  ).get(req.params.id);
+
+  if (!item) {
+    return res.status(404).json({ error: "اللقطة غير موجودة" });
+  }
+
+  db.prepare("DELETE FROM media WHERE id = ?").run(req.params.id);
+
+  const filename = path.basename(item.image);
+  const filepath = path.join(UPLOAD_DIR, filename);
+
+  if (fs.existsSync(filepath)) fs.unlinkSync(filepath);
+
+  res.json({ success: true });
+});
+
 app.get("/api/accounts", (req, res) => {
-  res.json(db.prepare("SELECT * FROM accounts ORDER BY id").all());
+  res.json(
+    db.prepare("SELECT * FROM accounts ORDER BY id").all()
+  );
+});
+
+app.post("/api/accounts", requireAdmin, (req, res) => {
+  const name = String(req.body.name || "").trim();
+  const url = String(req.body.url || "").trim();
+
+  if (!name || !url || name.length > 100) {
+    return res.status(400).json({ error: "البيانات غير مكتملة" });
+  }
+
+  try {
+    const parsed = new URL(url);
+    if (!["https:", "http:"].includes(parsed.protocol)) {
+      throw new Error("Invalid protocol");
+    }
+  } catch {
+    return res.status(400).json({ error: "الرابط غير صحيح" });
+  }
+
+  const result = db.prepare(
+    "INSERT INTO accounts (name, url) VALUES (?, ?)"
+  ).run(name, url);
+
+  res.json({ success: true, id: result.lastInsertRowid });
+});
+
+app.delete("/api/accounts/:id", requireAdmin, (req, res) => {
+  const result = db.prepare(
+    "DELETE FROM accounts WHERE id = ?"
+  ).run(req.params.id);
+
+  res.json({ success: result.changes > 0 });
+});
+
+app.get("/api/health", (req, res) => {
+  res.json({ status: "ok", site: "DREX WEBSITE" });
 });
 
 app.listen(PORT, "0.0.0.0", () => {
-  console.log(`DREX WEBSITE running on port ${PORT}`);
+  console.log("DREX WEBSITE running on port " + PORT);
 });
