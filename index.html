@@ -280,7 +280,7 @@ footer {
   <div class="stream">
     <div>قناة DREX 7A على KICK</div>
     <iframe
-      src="https://player.kick.com/drex-7a?parent=drex-website.onrender.com"
+      src="https://player.kick.com/drex-7a?parent=drex-website-r7hm.onrender.com"
       allowfullscreen>
     </iframe>
     <a class="button" href="https://kick.com/drex-7a" target="_blank" rel="noopener">فتح قناة KICK</a>
@@ -362,16 +362,33 @@ async function loadSettings() {
     const response = await fetch("/api/settings");
     const settings = await response.json();
 
-    if (settings.intro) {
-      document.getElementById("intro").textContent = settings.intro;
+    if (settings.intro) document.getElementById("intro").textContent = settings.intro;
+    if (settings.siteName) {
+      document.title = settings.siteName;
+      document.querySelector(".logo").textContent = settings.siteName;
     }
+    if (settings.siteColor) document.documentElement.style.setProperty("--purple", settings.siteColor);
   } catch (error) {
     console.log("Settings unavailable");
   }
 }
 
+async function loadAccounts(){
+  const list=document.getElementById("accountList");
+  try{
+    const items=await fetch("/api/accounts").then(r=>r.json());
+    list.replaceChildren();
+    if(!items.length){list.textContent="لا توجد حسابات مضافة حالياً.";return;}
+    items.forEach(item=>{
+      const link=document.createElement("a");
+      link.className="account";link.href=item.url;link.target="_blank";link.rel="noopener";
+      link.textContent=item.name;list.append(link);
+    });
+  }catch(e){list.textContent="تعذر تحميل الحسابات.";}
+}
 loadMedia();
 loadSettings();
+loadAccounts();
 </script>
 
 </body>
