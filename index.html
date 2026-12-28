@@ -251,15 +251,15 @@ footer {
 <main>
 <section class="hero" id="home">
   <div class="tag">DREX WEBSITE</div>
-  <h1>Welcome to <span>DREX</span></h1>
+  <h1 id="heroTitle">Welcome to <span>DREX</span></h1>
   <p id="intro">منصة دركس الرسمية</p>
   <a class="button" href="#clips">استكشف الموقع</a>
 </section>
 
 <section id="clips">
   <div class="section-title">
-    <h2>لقطات من قناة دركس</h2>
-    <p>اختر القسم لمشاهدة اللقطات</p>
+    <h2 id="clipsTitle">لقطات من قناة دركس</h2>
+    <p id="clipsSubtitle">اختر القسم لمشاهدة اللقطات</p>
   </div>
   <div class="categories">
     <button class="category active" data-category="respect">ريسبكت</button>
@@ -274,16 +274,16 @@ footer {
 
 <section id="live">
   <div class="section-title">
-    <h2>البث المباشر</h2>
-    <p>تابع البث من قناة دركس</p>
+    <h2 id="liveTitle">البث المباشر</h2>
+    <p id="liveSubtitle">تابع البث من قناة دركس</p>
   </div>
   <div class="stream">
     <div>قناة DREX 7A على KICK</div>
     <iframe
-      src="https://player.kick.com/drex-7a?parent=drex-website-r7hm.onrender.com"
+      id="kickPlayer" src="https://player.kick.com/drex-7a?parent=drex-website-r7hm.onrender.com"
       allowfullscreen>
     </iframe>
-    <a class="button" href="https://kick.com/drex-7a" target="_blank" rel="noopener">فتح قناة KICK</a>
+    <a class="button" id="kickLink" href="https://kick.com/drex-7a" target="_blank" rel="noopener">فتح قناة KICK</a>
   </div>
 </section>
 
@@ -301,7 +301,7 @@ footer {
 </section>
 </main>
 
-<footer>© DREX WEBSITE — جميع الحقوق محفوظة</footer>
+<footer id="footerText">© DREX WEBSITE — جميع الحقوق محفوظة</footer>
 
 <script>
 let selectedCategory = "respect";
@@ -367,7 +367,14 @@ async function loadSettings() {
       document.title = settings.siteName;
       document.querySelector(".logo").textContent = settings.siteName;
     }
+    const textFields = ["heroTitle","clipsTitle","clipsSubtitle","liveTitle","liveSubtitle","footerText"];
+    textFields.forEach(key => { if(settings[key] && document.getElementById(key)) document.getElementById(key).textContent = settings[key]; });
     if (settings.siteColor) document.documentElement.style.setProperty("--purple", settings.siteColor);
+    if (settings.kickChannel) {
+      const channel = settings.kickChannel.trim();
+      document.getElementById("kickPlayer").src = "https://player.kick.com/" + encodeURIComponent(channel) + "?parent=drex-website-r7hm.onrender.com";
+      document.getElementById("kickLink").href = "https://kick.com/" + encodeURIComponent(channel);
+    }
   } catch (error) {
     console.log("Settings unavailable");
   }
