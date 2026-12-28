@@ -42,6 +42,17 @@ db.exec(`
     name TEXT NOT NULL,
     url TEXT NOT NULL
   );
+
+  CREATE TABLE IF NOT EXISTS channel_submissions (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    channel_name TEXT NOT NULL,
+    channel_url TEXT NOT NULL,
+    platform TEXT NOT NULL,
+    description TEXT DEFAULT '',
+    contact TEXT DEFAULT '',
+    status TEXT NOT NULL DEFAULT 'pending',
+    created_at TEXT DEFAULT CURRENT_TIMESTAMP
+  );
 `);
 
 app.use(express.json({ limit: "12mb" }));
@@ -323,6 +334,66 @@ app.put("/api/accounts/:id", requireAdmin, (req, res) => {
   }
   db.prepare("UPDATE accounts SET name = ?, url = ? WHERE id = ?").run(name, url, id);
   res.json({ success: true });
+});
+
+
+function validHttpUrl(value) {
+  try {
+    const parsed = new URL(value);
+    return ["https:", "http:"].includes(parsed.protocol);
+  } catch { return false; }
+}
+
+// Public channel submission: every request starts pending review.
+app.post("/api/channel-submissions", (req, res) => {
+  const channelName = String(req.body.channelName || "").trim();
+  const channelUrl = String(req.body.channelUrl || "").trim();
+  const platform = String(req.body.platform || "").trim();
+  const description = String(req.body.description || "").trim();
+  const contact = String(req.body.contact || "").trim();
+  if (channelName.length < 2 || channelName.length > 80 ||
+      !validHttpUrl(channelUrl) ||
+      !["kick", "youtube", "twitch", "other"].includes(platform) ||
+      description.length > 500 || contact.length > 120) {
+    return res.status(400).json({ error: "تحقق من البيانات المدخلة وحاول مجدداً" });
+  }
+  const result = db.prepare(`
+    INSERT INTO channel_submissions
+      (channel_name, channel_url, platform, description, contact)
+    VALUES (?, ?, ?, ?, ?)
+  `).run(channelName, channelUrl, platform, description, contact);
+  res.status(201).json({ success: true, id: result.lastInsertRowid, message: "وصل طلبك للإدارة وهو قيد المراجعة." });
+});
+
+// Only accepted channels are visible publicly.
+app.get("/api/approved-channels", (req, res) => {
+  const rows = db.prepare(`
+    SELECT id, channel_name AS name, channel_url AS url, platform, description
+    FROM channel_submissions WHERE status = 'approved'
+    ORDER BY id DESC
+  `).all();
+  res.json(rows);
+});
+
+// Review queue is private to admins.
+app.get("/api/channel-submissions", requireAdmin, (req, res) => {
+  res.json(db.prepare("SELECT * FROM channel_submissions ORDER BY CASE status WHEN 'pending' THEN 0 ELSE 1 END, id DESC").all());
+});
+
+app.put("/api/channel-submissions/:id", requireAdmin, (req, res) => {
+  const id = Number(req.params.id);
+  const status = String(req.body.status || "");
+  if (!Number.isInteger(id) || id < 1 || !["approved", "rejected", "pending"].includes(status)) {
+    return res.status(400).json({ error: "بيانات المراجعة غير صحيحة" });
+  }
+  const result = db.prepare("UPDATE channel_submissions SET status = ? WHERE id = ?").run(status, id);
+  if (!result.changes) return res.status(404).json({ error: "الطلب غير موجود" });
+  res.json({ success: true });
+});
+
+app.delete("/api/channel-submissions/:id", requireAdmin, (req, res) => {
+  const result = db.prepare("DELETE FROM channel_submissions WHERE id = ?").run(req.params.id);
+  res.json({ success: result.changes > 0 });
 });
 
 app.get("/api/health", (req, res) => {
