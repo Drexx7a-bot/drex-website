@@ -68,6 +68,11 @@ button.danger{background:#8b303e}
    <label>وصف البث</label><input id="liveSubtitle" placeholder="تابع البث من قناة دركس">
    <label>اسم قناة KICK</label><input id="kickChannel" placeholder="drex-7a">
    <label>نص أسفل الموقع</label><input id="footerText" placeholder="جميع الحقوق محفوظة">
+   <h3>إعدادات قسم ادعم قناتك</h3>
+   <label>عنوان القسم</label><input id="supportTitle" placeholder="ادعم قناة دركس">
+   <label>وصف القسم</label><textarea id="supportDescription" placeholder="دعمك يساعدنا على الاستمرار وتقديم الأفضل"></textarea>
+   <label>نص الزر</label><input id="supportButton" placeholder="ادعم القناة">
+   <label>رابط الدعم</label><input id="supportUrl" placeholder="https://...">
    <label>اللون الأساسي</label>
    <input id="siteColor" type="color" value="#8b5cf6">
    <button id="saveSettings">حفظ الإعدادات</button>
@@ -173,6 +178,10 @@ async function loadSettings(){
     $("liveSubtitle").value=s.liveSubtitle || "تابع البث من قناة دركس";
     $("kickChannel").value=s.kickChannel || "drex-7a";
     $("footerText").value=s.footerText || "جميع الحقوق محفوظة";
+    $("supportTitle").value=s.supportTitle || "ادعم قناة دركس";
+    $("supportDescription").value=s.supportDescription || "دعمك يساعدنا على الاستمرار وتقديم محتوى أفضل.";
+    $("supportButton").value=s.supportButton || "ادعم القناة";
+    $("supportUrl").value=s.supportUrl || "https://kick.com/drex-7a";
   }catch(e){$("settingsStatus").textContent=e.message}
 }
 
@@ -191,7 +200,11 @@ $("saveSettings").onclick=async()=>{
         liveTitle:$("liveTitle").value,
         liveSubtitle:$("liveSubtitle").value,
         kickChannel:$("kickChannel").value,
-        footerText:$("footerText").value
+        footerText:$("footerText").value,
+        supportTitle:$("supportTitle").value,
+        supportDescription:$("supportDescription").value,
+        supportButton:$("supportButton").value,
+        supportUrl:$("supportUrl").value
       })
     });
     $("settingsStatus").textContent="تم حفظ الإعدادات.";
