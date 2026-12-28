@@ -55,6 +55,26 @@ db.exec(`
   );
 `);
 
+// استبدال روابط الحسابات القديمة بروابط DREX الرسمية مرة واحدة فقط
+const accountsSeedKey = "drex_official_accounts_seed_v1";
+const accountsSeeded = db.prepare("SELECT value FROM settings WHERE key = ?").get(accountsSeedKey);
+if (!accountsSeeded) {
+  const officialAccounts = [
+    ["X / تويتر", "https://x.com/DREX_7A"],
+    ["KICK", "https://kick.com/drex-7a"],
+    ["TikTok", "https://www.tiktok.com/@drex_7a"],
+    ["WhatsApp", "https://whatsapp.com/channel/0029VbCT4047Noa6hyVshu3R"],
+    ["Discord", "https://discord.gg/AdJePcXNc"]
+  ];
+  const seedAccounts = db.transaction(() => {
+    db.prepare("DELETE FROM accounts").run();
+    const add = db.prepare("INSERT INTO accounts (name, url) VALUES (?, ?)");
+    for (const account of officialAccounts) add.run(...account);
+    db.prepare("INSERT INTO settings (key, value) VALUES (?, ?)").run(accountsSeedKey, "done");
+  });
+  seedAccounts();
+}
+
 app.use(express.json({ limit: "12mb" }));
 app.use(express.static(__dirname));
 
