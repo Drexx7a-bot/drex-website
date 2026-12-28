@@ -232,6 +232,17 @@ section {
 
 .account:hover { border-color: var(--purple); }
 
+.share-site-wrap {
+  display: flex;
+  justify-content: center;
+  margin-top: 18px;
+}
+.share-site-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+}
+
 footer {
   padding: 25px;
   text-align: center;
@@ -333,6 +344,9 @@ footer {
   <div class="section-title">
     <h2>حسابات DREX</h2>
     <p>حساباتنا وروابطنا الرسمية</p>
+    <div class="share-site-wrap">
+      <button class="button share-site-button" id="shareSiteButton" type="button">↗ مشاركة الموقع</button>
+    </div>
   </div>
   <div class="accounts" id="accountList">
     <a class="account" href="https://kick.com/drex-7a" target="_blank">DREX 7A</a>
@@ -435,6 +449,29 @@ async function loadAccounts(){
     });
   }catch(e){list.textContent="تعذر تحميل الحسابات.";}
 }
+
+async function shareSite(){
+  const shareData = {
+    title: "DREX WEBSITE",
+    text: "تابع أخبار ولقطات وبثوث مجتمعات ريسبكت وفالكون وباور وMT عبر DREX GROUP",
+    url: window.location.href.split("#")[0]
+  };
+  try {
+    if (navigator.share) {
+      await navigator.share(shareData);
+    } else if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(shareData.url);
+      alert("تم نسخ رابط الموقع، تقدر تشاركه الآن.");
+    } else {
+      window.prompt("انسخ رابط الموقع للمشاركة:", shareData.url);
+    }
+  } catch (error) {
+    if (error.name !== "AbortError") {
+      window.prompt("انسخ رابط الموقع للمشاركة:", shareData.url);
+    }
+  }
+}
+document.getElementById("shareSiteButton").addEventListener("click", shareSite);
 
 async function loadApprovedChannels(){
   const list=document.getElementById("approvedChannels");
