@@ -192,6 +192,23 @@ async function loadMedia(){
       const category=document.createElement("small");
       category.textContent=item.category;
       info.append(title,category);
+      const edit=document.createElement("button");edit.className="secondary";edit.textContent="تعديل";
+      edit.onclick=async()=>{
+        const title=prompt("عنوان اللقطة:",item.title||"");
+        if(title===null)return;
+        const categories={respect:"ريسبكت",mt:"MT",power:"باور",falcons:"فالكونز"};
+        const category=prompt("القسم: respect أو mt أو power أو falcons",item.category);
+        if(category===null)return;
+        try{await api("/api/media/"+item.id,{method:"PUT",body:JSON.stringify({title,category})});loadMedia()}
+        catch(e){alert(e.message)}
+      };
+      const edit=document.createElement("button");edit.className="secondary";edit.textContent="تعديل";
+      edit.onclick=async()=>{
+        const name=prompt("اسم الحساب:",item.name);if(name===null)return;
+        const url=prompt("رابط الحساب:",item.url);if(url===null)return;
+        try{await api("/api/accounts/"+item.id,{method:"PUT",body:JSON.stringify({name,url})});loadAccounts()}
+        catch(e){alert(e.message)}
+      };
       const del=document.createElement("button");del.className="danger";
       del.textContent="حذف";
       del.onclick=async()=>{
@@ -199,7 +216,7 @@ async function loadMedia(){
         try{await api("/api/media/"+item.id,{method:"DELETE"});loadMedia()}
         catch(e){alert(e.message)}
       };
-      row.append(img,info,del);list.append(row);
+      row.append(img,info,edit,del);list.append(row);
     });
   }catch(e){$("mediaList").textContent=e.message}
 }
@@ -249,7 +266,7 @@ async function loadAccounts(){
         try{await api("/api/accounts/"+item.id,{method:"DELETE"});loadAccounts()}
         catch(e){alert(e.message)}
       };
-      row.append(info,del);list.append(row);
+      row.append(info,edit,del);list.append(row);
     });
   }catch(e){$("accountList").textContent=e.message}
 }
