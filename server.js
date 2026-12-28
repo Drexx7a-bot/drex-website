@@ -128,19 +128,14 @@ app.post("/api/login", (req, res) => {
 
   loginAttempts.delete(ip);
 
-  res.cookie("drex_admin", createToken(), {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: "strict",
-    maxAge: 12 * 60 * 60 * 1000,
-    path: "/"
-  });
+  const token = createToken();
+  res.setHeader("Set-Cookie", "drex_admin=" + token + "; HttpOnly; SameSite=Strict; Path=/; Max-Age=43200" + (process.env.NODE_ENV === "production" ? "; Secure" : ""));
 
   res.json({ success: true });
 });
 
 app.post("/api/logout", (req, res) => {
-  res.clearCookie("drex_admin", { path: "/" });
+  res.setHeader("Set-Cookie", "drex_admin=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0" + (process.env.NODE_ENV === "production" ? "; Secure" : ""));
   res.json({ success: true });
 });
 
