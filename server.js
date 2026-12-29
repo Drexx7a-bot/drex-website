@@ -48,12 +48,17 @@ db.exec(`
     channel_name TEXT NOT NULL,
     channel_url TEXT NOT NULL,
     platform TEXT NOT NULL,
+    platform_name TEXT DEFAULT '',
     description TEXT DEFAULT '',
     contact TEXT DEFAULT '',
     status TEXT NOT NULL DEFAULT 'pending',
     created_at TEXT DEFAULT CURRENT_TIMESTAMP
   );
-`);
+);
+
+// ترقية قواعد البيانات القديمة لإضافة اسم المنصة المخصص.
+const submissionColumns = db.prepare("PRAGMA table_info(channel_submissions)").all().map(column => column.name);
+if (!submissionColumns.includes("platform_name")) db.exec("ALTER TABLE channel_submissions ADD COLUMN platform_name TEXT DEFAULT ''");
 
 // استبدال روابط الحسابات القديمة بروابط DREX الرسمية مرة واحدة فقط
 const accountsSeedKey = "drex_official_accounts_seed_v1";
@@ -369,26 +374,28 @@ app.post("/api/channel-submissions", (req, res) => {
   const channelName = String(req.body.channelName || "").trim();
   const channelUrl = String(req.body.channelUrl || "").trim();
   const platform = String(req.body.platform || "").trim();
+  const platformName = String(req.body.platformName || "").trim();
   const description = String(req.body.description || "").trim();
   const contact = String(req.body.contact || "").trim();
   if (channelName.length < 2 || channelName.length > 80 ||
       !validHttpUrl(channelUrl) ||
       !["kick", "youtube", "twitch", "other"].includes(platform) ||
-      description.length > 500 || contact.length > 120) {
+      (platform === "other" && (platformName.length < 2 || platformName.length > 60)) ||
+      platformName.length > 60 || description.length > 500 || contact.length > 120) {
     return res.status(400).json({ error: "تحقق من البيانات المدخلة وحاول مجدداً" });
   }
   const result = db.prepare(`
     INSERT INTO channel_submissions
-      (channel_name, channel_url, platform, description, contact)
-    VALUES (?, ?, ?, ?, ?)
-  `).run(channelName, channelUrl, platform, description, contact);
+      (channel_name, channel_url, platform, platform_name, description, contact)
+    VALUES (?, ?, ?, ?, ?, ?)
+  `).run(channelName, channelUrl, platform, platform === "other" ? platformName : "", description, contact);
   res.status(201).json({ success: true, id: result.lastInsertRowid, message: "وصل طلبك للإدارة وهو قيد المراجعة." });
 });
 
 // Only accepted channels are visible publicly.
 app.get("/api/approved-channels", (req, res) => {
   const rows = db.prepare(`
-    SELECT id, channel_name AS name, channel_url AS url, platform, description
+    SELECT id, channel_name AS name, channel_url AS url, platform, platform_name, description
     FROM channel_submissions WHERE status = 'approved'
     ORDER BY id DESC
   `).all();
