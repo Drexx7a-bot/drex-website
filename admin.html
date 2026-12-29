@@ -75,6 +75,26 @@ button.danger{background:#8b303e}
   </section>
 
   <section class="panel">
+   <h2>إدارة أقسام الموقع</h2>
+   <p style="color:#aaa;font-size:13px">إظهار أو إخفاء الأقسام الأساسية، وإنشاء أقسام جديدة وتعديلها وحذفها.</p>
+   <h3>الأقسام الأساسية</h3>
+   <div id="builtInSections"></div>
+   <button id="saveSectionVisibility">حفظ ظهور الأقسام</button>
+   <div class="status" id="visibilityStatus"></div>
+   <hr style="border-color:#ffffff18;margin:24px 0">
+   <h3>إضافة قسم جديد أو تعديل قسم</h3>
+   <input id="customSectionId" type="hidden">
+   <label>عنوان القسم</label><input id="customSectionTitle" maxlength="80" placeholder="مثلاً: عن DREX GROUP">
+   <label>وصف قصير</label><input id="customSectionDescription" maxlength="180" placeholder="وصف يظهر تحت العنوان">
+   <label>محتوى القسم</label><textarea id="customSectionContent" maxlength="5000" placeholder="اكتب النص أو التفاصيل التي تريد عرضها"></textarea>
+   <button id="saveCustomSection">إضافة القسم</button>
+   <button id="cancelCustomSection" class="secondary">إلغاء التعديل</button>
+   <div class="status" id="customSectionStatus"></div>
+   <h3 style="margin-top:24px">الأقسام الإضافية</h3>
+   <div id="customSectionList">جارٍ التحميل...</div>
+  </section>
+
+  <section class="panel">
    <h2>إضافة لقطة</h2>
    <label>القسم</label>
    <select id="category">
@@ -140,6 +160,7 @@ function showDashboard(){
   loadMedia();
   loadAccounts();
   loadSubmissions();
+  loadSections();
 }
 
 $("loginBtn").onclick = async () => {
@@ -204,6 +225,71 @@ $("saveSettings").onclick=async()=>{
     $("settingsStatus").textContent="تم حفظ الإعدادات.";
   }catch(e){$("settingsStatus").textContent=e.message}
 };
+
+
+const builtInSectionNames={clips:"اللقطات",live:"البث المباشر",support:"ادعم قناتك",accounts:"الحسابات"};
+let customSections=[];
+let sectionVisibility={};
+async function loadSections(){
+  try{
+    const settings=await api("/api/settings");
+    customSections=Array.isArray(settings.customSections)?settings.customSections:[];
+    sectionVisibility=settings.sectionVisibility||{};
+    const holder=$("builtInSections");holder.replaceChildren();
+    Object.entries(builtInSectionNames).forEach(([id,name])=>{
+      const label=document.createElement("label");label.style.display="flex";label.style.alignItems="center";label.style.gap="10px";
+      const checkbox=document.createElement("input");checkbox.type="checkbox";checkbox.style.width="auto";checkbox.checked=sectionVisibility[id]!==false;checkbox.dataset.section=id;
+      const text=document.createElement("span");text.textContent=name;
+      label.append(checkbox,text);holder.append(label);
+    });
+    renderCustomSectionList();
+  }catch(e){$("customSectionStatus").textContent=e.message}
+}
+function renderCustomSectionList(){
+  const list=$("customSectionList");list.replaceChildren();
+  if(!customSections.length){list.textContent="ما أضفت أقساماً إضافية بعد.";return}
+  customSections.forEach(section=>{
+    const row=document.createElement("div");row.className="item";
+    const info=document.createElement("div");info.className="item-info";
+    const title=document.createElement("strong");title.textContent=section.title;
+    const desc=document.createElement("small");desc.textContent=section.description||"بدون وصف";
+    info.append(title,desc);
+    const edit=document.createElement("button");edit.className="secondary";edit.textContent="تعديل";
+    edit.onclick=()=>{
+      $("customSectionId").value=section.id;$("customSectionTitle").value=section.title;
+      $("customSectionDescription").value=section.description||"";$("customSectionContent").value=section.content||"";
+      $("saveCustomSection").textContent="حفظ التعديل";$("customSectionStatus").textContent="تعديل القسم: "+section.title;
+      window.scrollTo({top:$("customSectionTitle").getBoundingClientRect().top+window.scrollY-100,behavior:"smooth"});
+    };
+    const toggle=document.createElement("button");toggle.className="secondary";toggle.textContent=section.visible===false?"إظهار":"إخفاء";
+    toggle.onclick=async()=>{section.visible=section.visible===false?true:false;await saveCustomSections();};
+    const del=document.createElement("button");del.className="danger";del.textContent="حذف";
+    del.onclick=async()=>{if(!confirm("حذف القسم الإضافي؟"))return;customSections=customSections.filter(x=>x.id!==section.id);await saveCustomSections();};
+    row.append(info,edit,toggle,del);list.append(row);
+  });
+}
+async function saveCustomSections(){
+  try{await api("/api/settings",{method:"PUT",body:JSON.stringify({customSections})});$("customSectionStatus").textContent="تم حفظ الأقسام.";renderCustomSectionList();}
+  catch(e){$("customSectionStatus").textContent=e.message}
+}
+$("saveSectionVisibility").onclick=async()=>{
+  const next={};document.querySelectorAll("#builtInSections input").forEach(input=>next[input.dataset.section]=input.checked);
+  try{await api("/api/settings",{method:"PUT",body:JSON.stringify({sectionVisibility:next})});sectionVisibility=next;$("visibilityStatus").textContent="تم حفظ ظهور الأقسام.";}
+  catch(e){$("visibilityStatus").textContent=e.message}
+};
+$("saveCustomSection").onclick=async()=>{
+  const title=$("customSectionTitle").value.trim();
+  if(title.length<2){$("customSectionStatus").textContent="اكتب عنواناً للقسم.";return}
+  const id=$("customSectionId").value||("section-"+Date.now());
+  const entry={id,title,description:$("customSectionDescription").value.trim(),content:$("customSectionContent").value.trim(),visible:true};
+  const existing=customSections.findIndex(x=>x.id===id);
+  if(existing>=0){entry.visible=customSections[existing].visible!==false;customSections[existing]=entry;}else customSections.push(entry);
+  await saveCustomSections();resetCustomSectionForm();
+};
+$("cancelCustomSection").onclick=resetCustomSectionForm;
+function resetCustomSectionForm(){
+  $("customSectionId").value="";$("customSectionTitle").value="";$("customSectionDescription").value="";$("customSectionContent").value="";$("saveCustomSection").textContent="إضافة القسم";
+}
 
 async function loadMedia(){
   try{
@@ -283,7 +369,7 @@ async function loadSubmissions(){
       const title=document.createElement("strong");title.textContent=item.channel_name;
       const meta=document.createElement("small");
       const statuses={pending:"قيد المراجعة",approved:"مقبول",rejected:"مرفوض"};
-      const platforms={kick:"KICK",youtube:"YouTube",twitch:"Twitch",other:"أخرى"};
+      const platforms={kick:"KICK",youtube:"YouTube",twitch:"Twitch",other:(item.platform_name||"منصة أخرى")};
       meta.textContent=platforms[item.platform]+" • "+statuses[item.status]+" • "+item.created_at;
       const url=document.createElement("small");url.textContent=item.channel_url;
       const desc=document.createElement("small");desc.textContent=item.description||"بدون وصف";
