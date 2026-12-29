@@ -54,7 +54,6 @@ db.exec(`
     status TEXT NOT NULL DEFAULT 'pending',
     created_at TEXT DEFAULT CURRENT_TIMESTAMP
   );
-);
 
 // ترقية قواعد البيانات القديمة لإضافة اسم المنصة المخصص.
 const submissionColumns = db.prepare("PRAGMA table_info(channel_submissions)").all().map(column => column.name);
