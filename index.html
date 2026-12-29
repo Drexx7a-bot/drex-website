@@ -56,7 +56,8 @@ section{padding:76px 7%;position:relative}
 #channelSubmitForm input,#channelSubmitForm select,#channelSubmitForm textarea{width:100%;font:inherit;color:#fff;background:#0c0a15;border:1px solid #ffffff20;border-radius:11px;padding:12px 14px;outline:none}
 #channelSubmitForm input:focus,#channelSubmitForm select:focus,#channelSubmitForm textarea:focus{border-color:#a78bfa;box-shadow:0 0 0 3px #8b5cf622}
 #channelSubmitForm select option{background:#171329}
-#channelSubmitForm textarea{min-height:100px;resize:vertical}
+ #channelSubmitForm textarea{min-height:100px;resize:vertical}
+#customPlatformWrap[hidden]{display:none!important}
 #channelSubmitForm button{justify-self:start;margin-top:8px}
 footer{padding:28px;text-align:center;color:var(--muted);border-top:1px solid var(--line);font-size:12px;background:#090812}
 @media(max-width:760px){header{padding:12px 5%;height:auto;min-height:72px;flex-wrap:wrap;gap:10px}.logo{font-size:18px}.brand-logo{width:39px;height:39px}nav{width:100%;justify-content:center;gap:3px;flex-wrap:wrap}nav a{font-size:11px;padding:7px 9px}.hero{min-height:490px;padding:70px 18px 85px}.hero:before{width:340px;height:340px}.hero:after{width:470px;height:470px}section{padding:56px 5%}.categories{grid-template-columns:repeat(2,1fr);gap:10px}.category{padding:19px 8px}.gallery{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.media-card{border-radius:13px}.media-card h3{font-size:12px;padding:0 11px}.accounts{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.account{min-height:75px;padding:14px 8px;font-size:13px}.stream{padding:15px;border-radius:18px}}
@@ -130,6 +131,10 @@ footer{padding:28px;text-align:center;color:var(--muted);border-top:1px solid va
     <select id="channelPlatform" name="platform" required>
       <option value="kick">KICK</option><option value="youtube">YouTube</option><option value="twitch">Twitch</option><option value="other">أخرى</option>
     </select>
+    <div id="customPlatformWrap" hidden>
+      <label for="customPlatformName">اكتب اسم المنصة</label>
+      <input id="customPlatformName" name="platformName" maxlength="60" placeholder="مثلاً: منصة أخرى">
+    </div>
     <label for="channelDescription">نبذة عن القناة (اختياري)</label>
     <textarea id="channelDescription" name="description" maxlength="500" placeholder="اكتب نبذة قصيرة عن قناتك"></textarea>
     <label for="channelContact">وسيلة تواصل (اختياري)</label>
@@ -143,6 +148,8 @@ footer{padding:28px;text-align:center;color:var(--muted);border-top:1px solid va
   </div>
   <div class="accounts" id="approvedChannels"><div class="empty">جارٍ تحميل القنوات...</div></div>
 </section>
+
+<div id="customSections"></div>
 
 <section id="accounts">
   <div class="section-title">
@@ -230,6 +237,9 @@ async function loadSettings() {
     const textFields = ["heroTitle","clipsTitle","clipsSubtitle","liveTitle","liveSubtitle","footerText"];
     textFields.forEach(key => { if(settings[key] && document.getElementById(key)) document.getElementById(key).textContent = settings[key]; });
     if (settings.siteColor) document.documentElement.style.setProperty("--purple", settings.siteColor);
+    const visibility=settings.sectionVisibility||{};
+    ["clips","live","support","accounts"].forEach(id=>{const el=document.getElementById(id);if(el)el.hidden=visibility[id]===false;});
+    renderCustomSections(settings.customSections||[]);
     if (settings.kickChannel) {
       const channel = settings.kickChannel.trim();
       document.getElementById("kickPlayer").src = "https://player.kick.com/" + encodeURIComponent(channel) + "?parent=drex-website-r7hm.onrender.com";
@@ -238,6 +248,22 @@ async function loadSettings() {
   } catch (error) {
     console.log("Settings unavailable");
   }
+}
+
+
+function renderCustomSections(sections){
+  const host=document.getElementById("customSections");
+  host.replaceChildren();
+  (Array.isArray(sections)?sections:[]).forEach(section=>{
+    if(section.visible===false)return;
+    const block=document.createElement("section");block.className="custom-content-section";block.id="custom-"+section.id;
+    const heading=document.createElement("div");heading.className="section-title";
+    const title=document.createElement("h2");title.textContent=section.title||"قسم جديد";
+    const description=document.createElement("p");description.textContent=section.description||"";
+    heading.append(title,description);
+    const content=document.createElement("div");content.className="stream";content.style.whiteSpace="pre-wrap";content.textContent=section.content||"";
+    block.append(heading,content);host.append(block);
+  });
 }
 
 async function loadAccounts(){
@@ -288,11 +314,17 @@ async function loadApprovedChannels(){
       link.className="account";link.href=item.url;link.target="_blank";link.rel="noopener";
       const name=document.createElement("strong");name.textContent=item.name;
       const platform=document.createElement("small");platform.style.display="block";platform.style.color="var(--muted)";
-      platform.textContent={kick:"KICK",youtube:"YouTube",twitch:"Twitch",other:"أخرى"}[item.platform]||"قناة";
+      platform.textContent=item.platform==="other"?(item.platform_name||"منصة أخرى"):{kick:"KICK",youtube:"YouTube",twitch:"Twitch"}[item.platform]||"قناة";
       link.append(name,platform);list.append(link);
     });
   }catch(e){list.innerHTML='<div class="empty">تعذر تحميل القنوات المعتمدة.</div>';}
 }
+document.getElementById("channelPlatform").addEventListener("change",event=>{
+  const isOther=event.target.value==="other";
+  const wrap=document.getElementById("customPlatformWrap");
+  const field=document.getElementById("customPlatformName");
+  wrap.hidden=!isOther;field.required=isOther;if(!isOther)field.value="";
+});
 document.getElementById("channelSubmitForm").addEventListener("submit",async event=>{
   event.preventDefault();
   const form=event.currentTarget;
@@ -305,6 +337,7 @@ document.getElementById("channelSubmitForm").addEventListener("submit",async eve
       channelName:document.getElementById("channelName").value,
       channelUrl:document.getElementById("channelUrl").value,
       platform:document.getElementById("channelPlatform").value,
+      platformName:document.getElementById("customPlatformName").value,
       description:document.getElementById("channelDescription").value,
       contact:document.getElementById("channelContact").value
     };
