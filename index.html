@@ -72,26 +72,6 @@ footer{padding:28px;text-align:center;color:var(--muted);border-top:1px solid va
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
 
 
-/* DREX DIRECTORY */
-.directory-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;max-width:1120px;margin:auto;align-items:stretch}
-.directory-card{position:relative;isolation:isolate;min-height:420px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-start;gap:12px;padding:26px;border:1px solid #ffffff20;border-radius:22px;background:linear-gradient(145deg,#19142a,#0d0b17 72%);text-decoration:none;color:#fff;box-shadow:0 16px 38px #0005;transition:.28s}
-.directory-card:before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 78% 18%,color-mix(in srgb,var(--accent) 18%,transparent),transparent 46%);z-index:-1}
-.directory-logo{position:absolute;z-index:-1;width:220px;height:220px;object-fit:contain;object-position:center;right:50%;transform:translateX(50%);top:2px;opacity:.25;pointer-events:none;filter:drop-shadow(0 0 18px color-mix(in srgb,var(--accent) 50%,transparent));transition:.28s}
-.directory-logo.dark-bg{mix-blend-mode:screen}
-.directory-card:hover{transform:translateY(-5px);border-color:var(--accent);box-shadow:0 20px 45px #0007,0 0 25px color-mix(in srgb,var(--accent) 24%,transparent)}
-.directory-card:hover .directory-logo{opacity:.34;transform:translateX(50%) scale(1.04)}
-.directory-card .directory-kicker{font-size:10px;letter-spacing:2px;color:var(--accent);font-weight:900;position:relative;z-index:1}
-.directory-card h3{font-size:29px;margin:125px 0 0;font-weight:900;letter-spacing:1px;position:relative;z-index:1}
-.directory-card .directory-desc{font-size:12px;color:#d2cbe0;margin:0;line-height:1.9;position:relative;z-index:1}
-.directory-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:4px;position:relative;z-index:1}
-.directory-fact{padding:10px 11px;border:1px solid #ffffff12;border-radius:12px;background:#ffffff08}
-.directory-fact b{display:block;color:var(--accent);font-size:15px;font-weight:900;margin-bottom:2px}
-.directory-fact span{display:block;color:#c5bdd3;font-size:10px;line-height:1.6}
-.directory-subtitle{font-size:11px;color:#fff;font-weight:900;margin:5px 0 0;position:relative;z-index:1}
-.directory-tags{display:flex;flex-wrap:wrap;gap:6px;position:relative;z-index:1}
-.directory-tags span{font-size:10px;color:#ddd5e9;border:1px solid #ffffff18;background:#ffffff08;border-radius:99px;padding:5px 9px}
-.directory-source{font-size:10px;color:#a99dbb;margin-top:auto;position:relative;z-index:1}
-@media(max-width:650px){.directory-grid{grid-template-columns:1fr}.directory-card{min-height:390px;padding:20px}.directory-logo{width:190px;height:190px}.directory-card h3{margin-top:112px}}
 </style>
 </head>
 <body>
@@ -128,91 +108,6 @@ footer{padding:28px;text-align:center;color:var(--muted);border-top:1px solid va
 
 
 
-
-<section id="directory">
-  <div class="section-title">
-    <h2>DREX DIRECTORY</h2>
-    <p>ملفات تعريف موثقة للمجتمعات — تاريخها، إنجازاتها، صناع المحتوى وأبرز الأعمال</p>
-  </div>
-  <div class="directory-grid">
-    <article class="directory-card" style="--accent:#ef3947">
-      <img class="directory-logo" src="https://powr.sa/assets/img/logo-light.svg" alt="شعار POWR">
-      <span class="directory-kicker">DREX COMMUNITY / 01</span>
-      <h3>POWER — باور</h3>
-      <p class="directory-desc">شركة سعودية لصناعة المحتوى والرياضات الإلكترونية مقرها الرياض، بدأت عام 2010. تذكر صفحة تاريخها أنها حققت أكثر من 164 بطولة، وكانت أول فريق يفوز بجائزة منظمة العام من الاتحاد السعودي للرياضات الإلكترونية. تحولت بقوة لصناعة المحتوى بين 2019 و2021، وانتقلت إلى قصر باور في 2024.</p>
-      <div class="directory-facts">
-        <div class="directory-fact"><b>164+ بطولة</b><span>إنجازات الفريق في مرحلة الرياضات الإلكترونية 2010–2018 بحسب تاريخه الرسمي.</span></div>
-        <div class="directory-fact"><b>منظمة العام</b><span>أول فريق يذكر موقعه الرسمي فوزه بجائزة الاتحاد السعودي للرياضات الإلكترونية.</span></div>
-        <div class="directory-fact"><b>17 صانع محتوى</b><span>بالإضافة إلى قناة باور الرئيسية، بحسب صفحة الإعلانات الرسمية.</span></div>
-        <div class="directory-fact"><b>178M+</b><span>إجمالي متابعين على المنصات بحسب تحديث 24 ديسمبر 2026؛ قد يتكرر الشخص بين المنصات.</span></div>
-      </div>
-      <div class="directory-subtitle">جوائز صناع المحتوى</div>
-      <p class="directory-desc">شونق SHONGXBONG: أفضل ستريمر وأفضل صانع محتوى في جوائز 2022 بحسب صفحة قائمة الفريق، وأفضل صانع محتوى في Joy Awards 2024، وأفضل ستريمر في جوائز الاتحاد السعودي 2023.</p>
-      <div class="directory-subtitle">أبرز الأسماء</div>
-      <div class="directory-tags"><span>SHONGXBONG / شونق</span><span>ABU NOO7 / أبو نوح</span><span>MJRM GAMES / مجرم قيمز</span><span>FFEARFFUL</span><span>D7OOMY999</span><span>KMSTKA</span><span>KLOOODE25</span><span>ABUSWE7L</span></div>
-      <div class="directory-subtitle">أبرز السلاسل وأنواع المحتوى</div>
-      <div class="directory-tags"><span>الكرفان — MJRM</span><span>تحديات القناة الرئيسية</span><span>تحديات FFEARFFUL</span><span>بثوث وألعاب شونق وأبو نوح</span><span>كوميديا وسفر KLOOODE25</span></div>
-      <div class="directory-source"><a href="https://powr.sa/history" target="_blank" rel="noopener">تاريخ باور الرسمي</a> · <a href="https://powr.sa/roster" target="_blank" rel="noopener">قائمة الصناع</a> · <a href="https://powr.sa/advertise" target="_blank" rel="noopener">إحصاءات الصناع</a></div>
-    </article>
-    <article class="directory-card" style="--accent:#13c982">
-      <img class="directory-logo" src="https://www.teamfalcons.sa/images/falcons-logo.png" alt="شعار Team Falcons">
-      <span class="directory-kicker">DREX COMMUNITY / 02</span>
-      <h3>FALCONS — فالكونز</h3>
-      <p class="directory-desc">منظمة سعودية للرياضات الإلكترونية وصناعة المحتوى، تأسست عام 2017 على يد مساعد الدوسري. تضم فرقاً تنافسية في ألعاب متعددة، ومنصة لصناع المحتوى.</p>
-      <div class="directory-facts">
-        <div class="directory-fact"><b>بطل EWC 2024</b><span>المركز الأول في كأس العالم للرياضات الإلكترونية، 5,665 نقطة وجائزة 7 ملايين دولار.</span></div>
-        <div class="directory-fact"><b>بطل EWC 2025</b><span>تصدرت الترتيب بـ5,200 نقطة وتُوجت بطلة للأندية.</span></div>
-        <div class="directory-fact"><b>أفضل نادٍ 2024</b><span>جائزة الاتحاد السعودي للرياضات الإلكترونية.</span></div>
-        <div class="directory-fact"><b>أفضل نادٍ 2025</b><span>جائزة الاتحاد السعودي للرياضات الإلكترونية.</span></div>
-        <div class="directory-fact"><b>أفضل فريق 2024</b><span>Falcons Rocket League في جوائز الاتحاد السعودي.</span></div>
-      </div>
-      <div class="directory-subtitle">صناع المحتوى المعروفون في الفريق</div>
-      <div class="directory-tags"><span>DRB7H / دربحة</span><span>BanderitaX / بندريتا</span><span>LLE</span><span>3ADEL</span><span>oPiiLz</span><span>FZX</span><span>RAED</span><span>Mohammed Oden</span><span>Abu Abeer</span><span>SaudCast</span><span>BO3OMAR22</span><span>xSMA333</span></div>
-      <div class="directory-subtitle">جوائز صناع المحتوى</div>
-      <p class="directory-desc">مفرح العسيري «دربحة» فاز بجائزة أفضل ستريمر عن عام 2024 في جوائز الاتحاد السعودي 2024، ثم فاز بجائزة أفضل ستريمر عن عام 2025 في النسخة السادسة التي أقيمت في يناير 2026.</p>
-      <div class="directory-subtitle">أبرز المحتوى</div>
-      <div class="directory-tags"><span>بثوث الألعاب</span><span>محتوى متنوع</span><span>تحديات ومقاطع ترفيهية</span><span>تغطيات ومنافسات الرياضات الإلكترونية</span></div>
-      <div class="directory-source"><a href="https://www.teamfalcons.sa/about" target="_blank" rel="noopener">عن فالكونز</a> · <a href="https://www.teamfalcons.sa/creators" target="_blank" rel="noopener">صناع المحتوى</a> · <a href="https://saudiesports.sa/tournaments/awards2024" target="_blank" rel="noopener">جوائز 2024</a> · <a href="https://saudiesports.sa/ar/home" target="_blank" rel="noopener">جوائز 2025</a></div>
-    </article>
-    <article class="directory-card" style="--accent:#a879ff">
-      <img class="directory-logo" src="https://r2.fivemanage.com/3crbeNe0IQWzbHYLzYhhS/eada51de-09cf-48b2-80dc-511dbe59b2a8-removebg-432iop4j23oil4j.png" alt="شعار RESPECT">
-      <span class="directory-kicker">DREX COMMUNITY / 03</span>
-      <h3>RESPECT — ريسبكت</h3>
-      <p class="directory-desc">سيرفر RESPECT CFW عربي لتقمص الأدوار على FiveM وCfx.re. يعتمد نظام الوايت ليست، ويضم قطاعات الشرطة والإسعاف والعدل والمحاماة، مع اقتصاد داخل اللعبة يربط الوظائف والمتجر والممتلكات.</p>
-      <div class="directory-facts">
-        <div class="directory-fact"><b>FiveM / Cfx.re</b><span>منصة السيرفر الرسمية.</span></div>
-        <div class="directory-fact"><b>Whitelist</b><span>الدخول بعد اجتياز طلب القبول.</span></div>
-        <div class="directory-fact"><b>قطاعات متعددة</b><span>الشرطة، الإسعاف، وزارة العدل، والمحاماة.</span></div>
-        <div class="directory-fact"><b>اقتصاد داخل المدينة</b><span>وظائف ومتجر وممتلكات ضمن تجربة الرول بلاي.</span></div>
-      </div>
-      <div class="directory-subtitle">صناع المحتوى</div>
-      <div class="directory-tags"><span>Al_Hashidi</span><span>ALPHAA27</span><span>ALRND</span><span>DRB7H / دربحة — اسم بارز ارتبط بالمجتمع وبثوث RP</span></div>
-      <div class="directory-subtitle">الجوائز والإنجازات</div>
-      <p class="directory-desc">لم أعثر في صفحات RESPECT الرسمية المتاحة على سجل جوائز مستقل للسيرفر؛ لذلك لم أنسب له جوائز غير موثقة. دربحة، المرتبط بتاريخ المجتمع، فاز بجائزة أفضل ستريمر في جوائز الاتحاد السعودي عن عامي 2024 و2025، وهي جائزة شخصية وليست جائزة للسيرفر.</p>
-      <div class="directory-subtitle">أبرز التجارب</div>
-      <div class="directory-tags"><span>قصص تقمص الأدوار</span><span>القطاعات الحكومية</span><span>الاقتصاد والوظائف</span><span>المتصدرون والفعاليات</span></div>
-      <div class="directory-source"><a href="https://www.respect.sa/rp" target="_blank" rel="noopener">موقع السيرفر الرسمي</a> · <a href="https://www.respect.sa/streamers" target="_blank" rel="noopener">قائمة صناع المحتوى</a> · <a href="https://respect-shop.com/drb7h" target="_blank" rel="noopener">مسيرة دربحة وارتباطه بريسبكت</a></div>
-    </article>
-    <article class="directory-card" style="--accent:#ff8a28">
-      <img class="directory-logo dark-bg" src="https://staging.mtrp.gg/assets/MT.Avatar_1771104723139-yBcHNWFs.png" alt="شعار Mystery Town">
-      <span class="directory-kicker">DREX COMMUNITY / 04</span>
-      <h3>MT — MYSTERY TOWN</h3>
-      <p class="directory-desc">Mystery Town Studios جهة سعودية تدير تجربة MTRP للرول بلاي على GTA V. صفحة الفريق الرسمية تعرض الملاك والمؤسسين، وصفحة صناع المحتوى تعرض قائمة منشئي المحتوى المرتبطين بالمدينة.</p>
-      <div class="directory-facts">
-        <div class="directory-fact"><b>134 صانع محتوى</b><span>عدد القائمة الظاهر في صفحة الرستر وقت الفهرسة؛ العدد قابل للتغيير.</span></div>
-        <div class="directory-fact"><b>3 ملاك</b><span>SOPFIX وDRAK0OLA وJaser بحسب صفحة الفريق الرسمية.</span></div>
-        <div class="directory-fact"><b>السعودية</b><span>MT Studios تعرّف نفسها كشركة مقرها المملكة وتخدم مجتمعاً عالمياً.</span></div>
-      </div>
-      <div class="directory-subtitle">أبرز صناع المحتوى — Featured</div>
-      <div class="directory-tags"><span>SHoNgxBoNg</span><span>Jaser</span><span>ABUSWE7L</span><span>DRAK0OLA</span><span>Sopfix</span><span>OSAMAH</span><span>AZZZ</span><span>xlxwi</span><span>BRG2022</span><span>tmnaa</span><span>Majah92</span><span>ABOKYAN</span><span>EAGLE</span><span>ABS</span><span>Welly</span><span>lAbdullahh</span><span>1Rwi</span><span>Zeyadx</span><span>Alneratzory</span><span>iiklaus</span><span>sult</span><span>sda7</span></div>
-      <div class="directory-subtitle">الجوائز والإنجازات</div>
-      <p class="directory-desc">لم يظهر في صفحات MT الرسمية التي راجعتها سجل جوائز مستقل للمدينة أو لصناع المحتوى؛ لذلك نعرض الأسماء المميزة في قائمة Featured كما هي، ولا ننسب جوائز دون مصدر معلن.</p>
-      <div class="directory-subtitle">أبرز محتوى المدينة</div>
-      <div class="directory-tags"><span>مواسم MTRP</span><span>قصص الرول بلاي</span><span>البثوث والفعاليات داخل المدينة</span></div>
-      <div class="directory-source"><a href="https://mtrp.gg/roster" target="_blank" rel="noopener">قائمة صناع المحتوى</a> · <a href="https://mtrp.gg/team" target="_blank" rel="noopener">الملاك والفريق</a></div>
-    </article>
-  </div>
-</section>
 
 <section id="live">
   <div class="section-title">
@@ -360,7 +255,7 @@ async function loadSettings() {
     textFields.forEach(key => { if(settings[key] && document.getElementById(key)) document.getElementById(key).textContent = settings[key]; });
     if (settings.siteColor) document.documentElement.style.setProperty("--purple", settings.siteColor);
     const visibility=settings.sectionVisibility||{};
-    ["clips","live","support","accounts","directory"].forEach(id=>{const el=document.getElementById(id);if(el)el.hidden=visibility[id]===false;});
+    ["clips","live","support","accounts"].forEach(id=>{const el=document.getElementById(id);if(el)el.hidden=visibility[id]===false;});
     renderCustomSections(settings.customSections||[]);
     if (settings.kickChannel) {
       const channel = settings.kickChannel.trim();
