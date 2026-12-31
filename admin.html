@@ -123,6 +123,12 @@ button.danger{background:#8b303e}
   </section>
 
   <section class="panel">
+   <div class="topline"><h2>اقتراحات DREX IDEAS</h2><button class="secondary" id="refreshIdeas">تحديث الاقتراحات</button></div>
+   <p style="color:#aaa;font-size:13px">كل اقتراح يرسله الزوار يصل هنا بحالة قيد المراجعة. لن يظهر في الموقع إلا بعد الموافقة.</p>
+   <div id="ideaList">جارٍ تحميل الاقتراحات...</div>
+  </section>
+
+  <section class="panel">
    <h2>إضافة حساب</h2>
    <label>اسم الحساب</label>
    <input id="accountName" placeholder="مثلاً DREX 7A">
@@ -160,6 +166,7 @@ function showDashboard(){
   loadMedia();
   loadAccounts();
   loadSubmissions();
+  loadIdeas();
   loadSections();
 }
 
@@ -227,7 +234,7 @@ $("saveSettings").onclick=async()=>{
 };
 
 
-const builtInSectionNames={clips:"اللقطات",live:"البث المباشر",support:"ادعم قناتك",accounts:"الحسابات"};
+const builtInSectionNames={clips:"اللقطات",live:"البث المباشر",support:"ادعم قناتك",accounts:"الحسابات",ideas:"DREX IDEAS"};
 let customSections=[];
 let sectionVisibility={};
 async function loadSections(){
@@ -392,6 +399,39 @@ async function reviewSubmission(id,status){
   catch(e){alert(e.message)}
 }
 $("refreshSubmissions").onclick=loadSubmissions;
+
+async function loadIdeas(){
+  const list=$("ideaList");
+  list.textContent="جارٍ تحميل الاقتراحات...";
+  try{
+    const items=await api("/api/ideas");
+    list.replaceChildren();
+    if(!items.length){list.textContent="لا توجد اقتراحات حتى الآن.";return;}
+    items.forEach(item=>{
+      const row=document.createElement("div");row.className="item";
+      const info=document.createElement("div");info.className="item-info";
+      const title=document.createElement("strong");title.textContent=item.idea;
+      const statuses={pending:"قيد المراجعة",approved:"مقبول ومنشور",rejected:"مرفوض"};
+      const meta=document.createElement("small");meta.textContent="بواسطة "+item.name+" • "+statuses[item.status]+" • "+item.created_at;
+      const details=document.createElement("small");details.textContent=item.details||"بدون شرح إضافي";
+      info.append(title,meta,details);
+      const approve=document.createElement("button");approve.textContent="موافقة ونشر";
+      approve.onclick=()=>reviewIdea(item.id,"approved");
+      const reject=document.createElement("button");reject.className="danger";reject.textContent="رفض";
+      reject.onclick=()=>reviewIdea(item.id,"rejected");
+      const pending=document.createElement("button");pending.className="secondary";pending.textContent="إرجاع للمراجعة";
+      pending.onclick=()=>reviewIdea(item.id,"pending");
+      const del=document.createElement("button");del.className="secondary";del.textContent="حذف";
+      del.onclick=async()=>{if(!confirm("حذف الاقتراح نهائياً؟"))return;try{await api("/api/ideas/"+item.id,{method:"DELETE"});loadIdeas()}catch(e){alert(e.message)}};
+      row.append(info,approve,reject,pending,del);list.append(row);
+    });
+  }catch(e){list.textContent=e.message}
+}
+async function reviewIdea(id,status){
+  try{await api("/api/ideas/"+id,{method:"PUT",body:JSON.stringify({status})});loadIdeas();}
+  catch(e){alert(e.message)}
+}
+$("refreshIdeas").onclick=loadIdeas;
 
 async function loadAccounts(){
   try{
