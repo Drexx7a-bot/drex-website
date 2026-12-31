@@ -325,7 +325,7 @@ async function loadSettings() {
     textFields.forEach(key => { if(settings[key] && document.getElementById(key)) document.getElementById(key).textContent = settings[key]; });
     if (settings.siteColor) document.documentElement.style.setProperty("--purple", settings.siteColor);
     const visibility=settings.sectionVisibility||{};
-    ["clips","live","support","accounts"].forEach(id=>{const el=document.getElementById(id);if(el)el.hidden=visibility[id]===false;});
+    ["clips","live","support","accounts","ideas"].forEach(id=>{const el=document.getElementById(id);if(el)el.hidden=visibility[id]===false;});
     renderCustomSections(settings.customSections||[]);
     if (settings.kickChannel) {
       const channel = settings.kickChannel.trim();
