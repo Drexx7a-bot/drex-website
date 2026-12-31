@@ -135,21 +135,6 @@ footer{padding:28px;text-align:center;color:var(--muted);border-top:1px solid va
   </div>
 </section>
 
-<section id="clips">
-  <div class="section-title">
-    <h2 id="clipsTitle">لقطات من قناة دركس</h2>
-    <p id="clipsSubtitle">اختر القسم لمشاهدة اللقطات</p>
-  </div>
-  <div class="categories">
-    <button class="category active" data-category="respect">ريسبكت</button>
-    <button class="category" data-category="mt">MT</button>
-    <button class="category" data-category="power">باور</button>
-    <button class="category" data-category="falcons">فالكونز</button>
-  </div>
-  <div class="gallery" id="gallery" style="margin-top:22px">
-    <div class="empty">لا توجد لقطات مضافة حالياً.</div>
-  </div>
-</section>
 
 <section id="support">
   <div class="section-title">
@@ -221,9 +206,6 @@ footer{padding:28px;text-align:center;color:var(--muted);border-top:1px solid va
 <footer id="footerText">© DREX WEBSITE — جميع الحقوق محفوظة</footer>
 
 <script>
-let selectedCategory = "respect";
-
-const gallery = document.getElementById("gallery");
 
 async function loadApprovedIdeas(){
   const list=document.getElementById("approvedIdeas");
@@ -262,54 +244,6 @@ document.getElementById("ideaSubmitForm").addEventListener("submit",async event=
   finally{button.disabled=false;button.textContent="إرسال الفكرة للإدارة";}
 });
 
-async function loadMedia() {
-  try {
-    const response = await fetch("/api/media");
-    if (!response.ok) throw new Error("Failed");
-    const items = await response.json();
-
-    const filtered = items.filter(item =>
-      item.category === selectedCategory
-    );
-
-    gallery.innerHTML = "";
-
-    if (!filtered.length) {
-      gallery.innerHTML = '<div class="empty">لا توجد لقطات في هذا القسم حالياً.</div>';
-      return;
-    }
-
-    filtered.forEach(item => {
-      const card = document.createElement("article");
-      card.className = "media-card";
-
-      const img = document.createElement("img");
-      img.src = item.image;
-      img.alt = item.title || "لقطة من دركس";
-      img.loading = "lazy";
-
-      const title = document.createElement("h3");
-      title.textContent = item.title || "لقطة جديدة";
-
-      card.append(img, title);
-      gallery.appendChild(card);
-    });
-  } catch (error) {
-    gallery.innerHTML = '<div class="empty">تعذر تحميل اللقطات حالياً.</div>';
-  }
-}
-
-document.querySelectorAll(".category").forEach(button => {
-  button.addEventListener("click", () => {
-    document.querySelectorAll(".category").forEach(item =>
-      item.classList.remove("active")
-    );
-
-    button.classList.add("active");
-    selectedCategory = button.dataset.category;
-    loadMedia();
-  });
-});
 
 async function loadSettings() {
   try {
@@ -370,7 +304,7 @@ async function loadAccounts(){
 async function shareSite(){
   const shareData = {
     title: "DREX WEBSITE",
-    text: "تابع أخبار ولقطات وبثوث مجتمعات ريسبكت وفالكون وباور وMT عبر DREX GROUP",
+    text: "تابع موقع DREX وحساباته ومحتواه عبر منصة واحدة.",
     url: window.location.href.split("#")[0]
   };
   try {
@@ -436,7 +370,6 @@ document.getElementById("channelSubmitForm").addEventListener("submit",async eve
   }catch(error){message.textContent=error.message;}
   finally{button.disabled=false;button.textContent="إرسال للإدارة للمراجعة";}
 });
-loadMedia();
 loadApprovedIdeas();
 loadSettings();
 loadAccounts();
