@@ -71,18 +71,27 @@ footer{padding:28px;text-align:center;color:var(--muted);border-top:1px solid va
 @media(max-width:380px){.gallery{grid-template-columns:1fr}.logo{font-size:15px}.header-follow{font-size:9px;padding:8px 9px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
 
-/* DREX DIRECTORY */
-.directory-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;max-width:1050px;margin:auto}
-.directory-card{position:relative;isolation:isolate;min-height:230px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;padding:25px;border:1px solid #ffffff20;border-radius:22px;background:linear-gradient(135deg,#19142a,#0d0b17 72%);text-decoration:none;color:#fff;box-shadow:0 16px 38px #0005;transition:.28s}
-.directory-card:before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 72% 38%,color-mix(in srgb,var(--accent) 16%,transparent),transparent 48%);z-index:-1}.directory-logo{position:absolute;z-index:0;width:190px;height:190px;object-fit:contain;right:18px;top:8px;opacity:.24;pointer-events:none;filter:drop-shadow(0 0 18px color-mix(in srgb,var(--accent) 55%,transparent));transition:.28s}.directory-card:hover .directory-logo{opacity:.36;transform:scale(1.06)}.directory-logo.dark-bg{mix-blend-mode:screen}.directory-card>*:not(.directory-logo){position:relative;z-index:1}
-.directory-card:after{content:"";position:absolute;z-index:-1;width:190px;height:190px;border-radius:50%;background:var(--accent);filter:blur(85px);opacity:.18;right:10%;top:0}
-.directory-card:hover{transform:translateY(-6px);border-color:var(--accent);box-shadow:0 20px 45px #0007,0 0 25px color-mix(in srgb,var(--accent) 24%,transparent)}
-.directory-card .directory-kicker{font-size:10px;letter-spacing:2px;color:var(--accent);font-weight:900}
-.directory-card h3{font-size:29px;margin:6px 0 0;font-weight:900;letter-spacing:1px}
-.directory-card p{font-size:12px;color:#bdb5cf;margin:5px 0 12px}
-.directory-card .directory-link{font-size:11px;font-weight:900;color:#fff}
-@media(max-width:650px){.directory-grid{grid-template-columns:1fr}.directory-card{min-height:190px;padding:20px}.directory-card:before{font-size:82px}}
 
+/* DREX DIRECTORY */
+.directory-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;max-width:1120px;margin:auto;align-items:stretch}
+.directory-card{position:relative;isolation:isolate;min-height:420px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-start;gap:12px;padding:26px;border:1px solid #ffffff20;border-radius:22px;background:linear-gradient(145deg,#19142a,#0d0b17 72%);text-decoration:none;color:#fff;box-shadow:0 16px 38px #0005;transition:.28s}
+.directory-card:before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 78% 18%,color-mix(in srgb,var(--accent) 18%,transparent),transparent 46%);z-index:-1}
+.directory-logo{position:absolute;z-index:-1;width:220px;height:220px;object-fit:contain;object-position:center;right:50%;transform:translateX(50%);top:2px;opacity:.25;pointer-events:none;filter:drop-shadow(0 0 18px color-mix(in srgb,var(--accent) 50%,transparent));transition:.28s}
+.directory-logo.dark-bg{mix-blend-mode:screen}
+.directory-card:hover{transform:translateY(-5px);border-color:var(--accent);box-shadow:0 20px 45px #0007,0 0 25px color-mix(in srgb,var(--accent) 24%,transparent)}
+.directory-card:hover .directory-logo{opacity:.34;transform:translateX(50%) scale(1.04)}
+.directory-card .directory-kicker{font-size:10px;letter-spacing:2px;color:var(--accent);font-weight:900;position:relative;z-index:1}
+.directory-card h3{font-size:29px;margin:125px 0 0;font-weight:900;letter-spacing:1px;position:relative;z-index:1}
+.directory-card .directory-desc{font-size:12px;color:#d2cbe0;margin:0;line-height:1.9;position:relative;z-index:1}
+.directory-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:4px;position:relative;z-index:1}
+.directory-fact{padding:10px 11px;border:1px solid #ffffff12;border-radius:12px;background:#ffffff08}
+.directory-fact b{display:block;color:var(--accent);font-size:15px;font-weight:900;margin-bottom:2px}
+.directory-fact span{display:block;color:#c5bdd3;font-size:10px;line-height:1.6}
+.directory-subtitle{font-size:11px;color:#fff;font-weight:900;margin:5px 0 0;position:relative;z-index:1}
+.directory-tags{display:flex;flex-wrap:wrap;gap:6px;position:relative;z-index:1}
+.directory-tags span{font-size:10px;color:#ddd5e9;border:1px solid #ffffff18;background:#ffffff08;border-radius:99px;padding:5px 9px}
+.directory-source{font-size:10px;color:#a99dbb;margin-top:auto;position:relative;z-index:1}
+@media(max-width:650px){.directory-grid{grid-template-columns:1fr}.directory-card{min-height:390px;padding:20px}.directory-logo{width:190px;height:190px}.directory-card h3{margin-top:112px}}
 </style>
 </head>
 <body>
@@ -118,24 +127,67 @@ footer{padding:28px;text-align:center;color:var(--muted);border-top:1px solid va
 </section>
 
 
+
 <section id="directory">
   <div class="section-title">
     <h2>DREX DIRECTORY</h2>
-    <p>دليل مجتمعات DREX — اختر المجتمع لاستكشافه</p>
+    <p>دليل مجتمعات DREX — معلومات، إنجازات، وأبرز المحتوى</p>
   </div>
   <div class="directory-grid">
-    <a class="directory-card" href="#clips" style="--accent:#e33442">
-      <img class="directory-logo dark-bg" src="https://nafes.com/storage/teams/ZmHUisrSzS2FSYtCYq1o5IsfeGGZi6PvO25OOe9c.jpg" alt="" aria-hidden="true"><span class="directory-kicker">DREX COMMUNITY</span><h3>POWER</h3><p>اكتشف محتوى ولقطات باور</p><span class="directory-link">استكشف المجتمع ↗</span>
-    </a>
-    <a class="directory-card" href="#clips" style="--accent:#72d69b">
-      <img class="directory-logo" src="https://img-cdn.hltv.org/teamlogo/4eJSkDQINNM6Tbs4WvLzkN.png?ixlib=java-2.1.0&amp;s=21613e9a4eb0302486984b3c3536202e&amp;w=500" alt="" aria-hidden="true"><span class="directory-kicker">DREX COMMUNITY</span><h3>FALCONS</h3><p>اكتشف محتوى ولقطات فالكونز</p><span class="directory-link">استكشف المجتمع ↗</span>
-    </a>
-    <a class="directory-card" href="#clips" style="--accent:#a879ff">
-      <img class="directory-logo" src="https://r2.fivemanage.com/3crbeNe0IQWzbHYLzYhhS/eada51de-09cf-48b2-80dc-511dbe59b2a8-removebg-432iop4j23oil4j.png" alt="" aria-hidden="true"><span class="directory-kicker">DREX COMMUNITY</span><h3>RESPECT</h3><p>اكتشف محتوى ولقطات ريسبكت</p><span class="directory-link">استكشف المجتمع ↗</span>
-    </a>
-    <a class="directory-card" href="#clips" style="--accent:#ff9b42">
-      <img class="directory-logo dark-bg" src="https://staging.mtrp.gg/assets/MT.Avatar_1771104723139-yBcHNWFs.png" alt="" aria-hidden="true"><span class="directory-kicker">DREX COMMUNITY</span><h3>MT</h3><p>اكتشف محتوى ولقطات مستري تاون</p><span class="directory-link">استكشف المجتمع ↗</span>
-    </a>
+    <article class="directory-card" style="--accent:#ef3947">
+      <img class="directory-logo" src="https://powr.sa/assets/img/logo-light.svg" alt="شعار POWR">
+      <span class="directory-kicker">DREX COMMUNITY / 01</span>
+      <h3>POWER — باور</h3>
+      <p class="directory-desc">منظمة سعودية في الرياض بدأت رحلتها عام 2010، وانتقلت بقوة إلى صناعة المحتوى والترفيه الرقمي إلى جانب إرثها في الرياضات الإلكترونية.</p>
+      <div class="directory-facts">
+        <div class="directory-fact"><b>164+ بطولة</b><span>إنجازات مذكورة في السجل الرسمي للفريق.</span></div>
+        <div class="directory-fact"><b>2018</b><span>أول فريق يفوز بجائزة منظمة العام من الاتحاد السعودي للرياضات الإلكترونية.</span></div>
+      </div>
+      <div class="directory-subtitle">أبرز المحتوى والسلاسل</div>
+      <div class="directory-tags"><span>تحديات باور</span><span>إنتاجات القناة الرئيسية</span><span>الكرفان — MJRM</span></div>
+      <div class="directory-source">المصدر: الموقع الرسمي لـ POWR</div>
+    </article>
+    <article class="directory-card" style="--accent:#13c982">
+      <img class="directory-logo" src="https://www.teamfalcons.sa/images/falcons-logo.png" alt="شعار Team Falcons">
+      <span class="directory-kicker">DREX COMMUNITY / 02</span>
+      <h3>FALCONS — فالكونز</h3>
+      <p class="directory-desc">منظمة سعودية للرياضات الإلكترونية وصناعة المحتوى، تأسست عام 2017 وتضم فرقاً تنافسية وصناع محتوى في مجالات الألعاب والترفيه.</p>
+      <div class="directory-facts">
+        <div class="directory-fact"><b>بطل EWC 2024</b><span>تُوّجت فالكونز ببطولة الأندية في كأس العالم للرياضات الإلكترونية.</span></div>
+        <div class="directory-fact"><b>2017</b><span>عام تأسيس المنظمة في المملكة العربية السعودية.</span></div>
+      </div>
+      <div class="directory-subtitle">أبرز المحتوى</div>
+      <div class="directory-tags"><span>كواليس الفريق</span><span>لقاءات صناع المحتوى</span><span>تغطيات البطولات والفعاليات</span></div>
+      <div class="directory-source">المصدر: الموقع الرسمي لـ Team Falcons والاتحاد السعودي للرياضات الإلكترونية</div>
+    </article>
+    <article class="directory-card" style="--accent:#a879ff">
+      <img class="directory-logo" src="https://r2.fivemanage.com/3crbeNe0IQWzbHYLzYhhS/eada51de-09cf-48b2-80dc-511dbe59b2a8-removebg-432iop4j23oil4j.png" alt="شعار RESPECT">
+      <span class="directory-kicker">DREX COMMUNITY / 03</span>
+      <h3>RESPECT — ريسبكت</h3>
+      <p class="directory-desc">مجتمع رول بلاي عربي على FiveM، تأسس عام 2020، ويقدم تجربة قصص وشخصيات داخل المدينة إلى جانب تجربة RESPECT ARENA للمنافسات.</p>
+      <div class="directory-facts">
+        <div class="directory-fact"><b>2020</b><span>عام تأسيس مجتمع ريسبكت وفق موقعه الرسمي.</span></div>
+        <div class="directory-fact"><b>تجربتان</b><span>RESPECT RP للقصص والرول بلاي، وRESPECT ARENA للمنافسات.</span></div>
+      </div>
+      <div class="directory-subtitle">أبرز التجارب والمحتوى</div>
+      <div class="directory-tags"><span>قصص الرول بلاي</span><span>ريسبكت أرينا</span><span>البثوث والفعاليات</span></div>
+      <div class="directory-source">المصدر: الموقع الرسمي لـ RESPECT</div>
+    </article>
+    <article class="directory-card" style="--accent:#ff8a28">
+      <img class="directory-logo dark-bg" src="https://staging.mtrp.gg/assets/MT.Avatar_1771104723139-yBcHNWFs.png" alt="شعار Mystery Town">
+      <span class="directory-kicker">DREX COMMUNITY / 04</span>
+      <h3>MT — مستري تاون</h3>
+      <p class="directory-desc">استوديو وناشر ألعاب سعودي، ومطوّر لعالم Mystery Town وتجربة MTRP للرول بلاي على FiveM. انطلقت المدينة عام 2019.</p>
+      <div class="directory-facts">
+        <div class="directory-fact"><b>300K+</b><span>لاعب مسجل وفق الموقع الرسمي.</span></div>
+        <div class="directory-fact"><b>100+</b><span>شريك من صناع المحتوى.</span></div>
+        <div class="directory-fact"><b>20M+</b><span>مشاهدة شهرية وفق إحصاءات الموقع.</span></div>
+        <div class="directory-fact"><b>50+</b><span>عضو ضمن فريق العمل.</span></div>
+      </div>
+      <div class="directory-subtitle">أبرز السلاسل والفعاليات</div>
+      <div class="directory-tags"><span>MT Moment</span><span>مواسم MTRP</span><span>حدث الزومبي</span><span>Last War</span><span>Formula Day</span></div>
+      <div class="directory-source">المصدر: الموقع الرسمي لـ Mystery Town / MT Studios</div>
+    </article>
   </div>
 </section>
 
