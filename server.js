@@ -43,6 +43,15 @@ db.exec(`
     url TEXT NOT NULL
   );
 
+  CREATE TABLE IF NOT EXISTS idea_submissions (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL,
+    idea TEXT NOT NULL,
+    details TEXT DEFAULT '',
+    status TEXT NOT NULL DEFAULT 'pending',
+    created_at TEXT DEFAULT CURRENT_TIMESTAMP
+  );
+
   CREATE TABLE IF NOT EXISTS channel_submissions (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     channel_name TEXT NOT NULL,
@@ -420,6 +429,43 @@ app.put("/api/channel-submissions/:id", requireAdmin, (req, res) => {
 
 app.delete("/api/channel-submissions/:id", requireAdmin, (req, res) => {
   const result = db.prepare("DELETE FROM channel_submissions WHERE id = ?").run(req.params.id);
+  res.json({ success: result.changes > 0 });
+});
+
+// DREX IDEAS: public suggestions are private until approved by an admin.
+app.post("/api/ideas", (req, res) => {
+  const name = String(req.body.name || "").trim();
+  const idea = String(req.body.idea || "").trim();
+  const details = String(req.body.details || "").trim();
+  if (name.length < 2 || name.length > 60 || idea.length < 4 || idea.length > 120 || details.length > 1000) {
+    return res.status(400).json({ error: "تحقق من الاسم والفكرة والتفاصيل." });
+  }
+  const result = db.prepare("INSERT INTO idea_submissions (name, idea, details) VALUES (?, ?, ?)").run(name, idea, details);
+  res.status(201).json({ success: true, id: result.lastInsertRowid, message: "وصل اقتراحك للإدارة وهو قيد المراجعة." });
+});
+
+app.get("/api/approved-ideas", (req, res) => {
+  const rows = db.prepare("SELECT id, name, idea, details, created_at FROM idea_submissions WHERE status = 'approved' ORDER BY id DESC LIMIT 30").all();
+  res.json(rows);
+});
+
+app.get("/api/ideas", requireAdmin, (req, res) => {
+  res.json(db.prepare("SELECT * FROM idea_submissions ORDER BY CASE status WHEN 'pending' THEN 0 ELSE 1 END, id DESC").all());
+});
+
+app.put("/api/ideas/:id", requireAdmin, (req, res) => {
+  const id = Number(req.params.id);
+  const status = String(req.body.status || "");
+  if (!Number.isInteger(id) || id < 1 || !["approved", "rejected", "pending"].includes(status)) {
+    return res.status(400).json({ error: "بيانات مراجعة الاقتراح غير صحيحة." });
+  }
+  const result = db.prepare("UPDATE idea_submissions SET status = ? WHERE id = ?").run(status, id);
+  if (!result.changes) return res.status(404).json({ error: "الاقتراح غير موجود." });
+  res.json({ success: true });
+});
+
+app.delete("/api/ideas/:id", requireAdmin, (req, res) => {
+  const result = db.prepare("DELETE FROM idea_submissions WHERE id = ?").run(req.params.id);
   res.json({ success: result.changes > 0 });
 });
 
